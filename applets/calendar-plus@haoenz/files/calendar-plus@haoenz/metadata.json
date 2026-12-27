@@ -5,6 +5,6 @@
     "icon": "clockenstein-calendar",
     "max-instances": 1,
     "cinnamon-version": ["6.8"],
-    "version": "0.1.0",
+    "version": "0.1.1",
     "url": "https://github.com/haoenz/cinnamon-tools/tree/master/applets/calendar-plus@haoenz"
 }

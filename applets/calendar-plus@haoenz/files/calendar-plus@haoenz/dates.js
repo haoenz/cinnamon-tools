@@ -3,7 +3,7 @@
 const DAY = 86400000;
 const STEM = '甲乙丙丁戊己庚辛壬癸';
 const BRANCH = '子丑寅卯辰巳午未申酉戌亥';
-const MONTHS = '正 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ');
+const MONTHS = '正 二 三 四 五 六 七 八 九 十 冬 腊'.split(' ');
 const DIGITS = '一二三四五六七八九十';
 const TERMS = '小寒 大寒 立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至'.split(' ');
 const SOLAR = {'1-1': '元旦', '5-1': '劳动节', '10-1': '国庆节'};

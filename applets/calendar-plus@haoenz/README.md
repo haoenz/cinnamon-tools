@@ -29,7 +29,7 @@ In **System Settings → Applets**, remove your previous calendar from the panel
 
 ## Calendar and data
 
-The offline table covers 1901–2100. Following [GB/T 33661-2017](https://std.samr.gov.cn/gb/search/gbDetailed?id=n4aXcLrEnvA%3D&mode=p), the stem-branch year changes at Chinese New Year and the day changes at midnight in Beijing. Numbered lunar months include leap markers. A separate stem-branch month, labelled 节月, changes on the civil date of each of the twelve *jie*, starting with the Beginning of Spring.
+The offline table covers 1901–2100. Following [GB/T 33661-2017](https://std.samr.gov.cn/gb/search/gbDetailed?id=n4aXcLrEnvA%3D&mode=p), the stem-branch year changes at Chinese New Year and the day changes at midnight in Beijing. The display uses the traditional names 正月, 冬月 and 腊月 for lunar months 1, 11 and 12. Leap months carry the prefix 闰. A separate stem-branch month, labelled 节月, changes on the civil date of each of the twelve *jie*, starting with the Beginning of Spring.
 
 The table was generated offline with [tyme4ts 1.5.7](https://github.com/6tail/tyme4ts). Tests compare new moons and solar terms in 2026 and 2027 with the [Purple Mountain Observatory calendars](https://pmo.cas.cn/xwdt2019/kpdt2019/202203/t20220309_6386774.html). Other years have limited verification. Events close to midnight may differ from future published calendars.
 

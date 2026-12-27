@@ -29,7 +29,7 @@ sh scripts/install.sh calendar-plus
 
 ## 历法和放假数据
 
-离线支持 1901 至 2100 年。农历参照 [GB/T 33661-2017《农历的编算和颁行》](https://std.samr.gov.cn/gb/search/gbDetailed?id=n4aXcLrEnvA%3D&mode=p)，干支年正月初一更替，干支日北京时间零点更替，农历月按月序标明闰月。另列的干支月标为「节月」，在立春、惊蛰等十二节所在日换月，属于补充信息。
+离线支持 1901 至 2100 年。农历参照 [GB/T 33661-2017《农历的编算和颁行》](https://std.samr.gov.cn/gb/search/gbDetailed?id=n4aXcLrEnvA%3D&mode=p)，干支年正月初一更替，干支日北京时间零点更替。界面采用「正月」「冬月」「腊月」等传统月名，闰月在月名前加「闰」。另列的干支月标为「节月」，在立春、惊蛰等十二节所在日换月，属于补充信息。
 
 历表由 [tyme4ts 1.5.7](https://github.com/6tail/tyme4ts) 离线生成。2026、2027 年的朔日和节气日期已与[紫金山天文台日历资料](https://pmo.cas.cn/xwdt2019/kpdt2019/202203/t20220309_6386774.html)核对。其他年份未逐年核对，接近午夜的天象可能导致日期与后续公布的历书有差异。
 

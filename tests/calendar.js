@@ -50,7 +50,11 @@ check(date(1949, 10, 1).ganzhiDay === '甲子日' && date(1984, 2, 2).ganzhiYear
 check(date(2026, 2, 3).ganzhiMonth === '己丑月' && date(2026, 2, 4).ganzhiMonth === '庚寅月' &&
     date(2026, 2, 4).ganzhiYear === '乙巳年' && date(2026, 2, 17).ganzhiYear === '丙午年',
     'Jie changes the supplemental month while Spring Festival changes the year');
-check(date(2025, 7, 25).lunar.date === '闰六月初一' && date(2033, 12, 22).lunar.date === '闰十一月初一',
+check(date(2026, 12, 28).panel === '12月28日  冬月二十' && date(2026, 12, 9).subtitle === '冬月' &&
+    date(2027, 1, 8).subtitle === '腊月' && date(2027, 1, 15).tooltip.includes('腊月初八') &&
+    date(2027, 1, 15).panel === '1月15日  腊八节' && date(2027, 2, 6).lunar.date === '正月初一',
+    'Traditional month names in the clock, grid and tooltip preserve festival replacement');
+check(date(2025, 7, 25).lunar.date === '闰六月初一' && date(2033, 12, 22).lunar.date === '闰冬月初一',
     'Leap sixth and leap eleventh months');
 check(date(2026, 2, 16).panel === '2月16日  除夕' && date(2026, 2, 17).panel === '2月17日  春节', 'Short lunar New Year’s Eve');
 check(date(2020, 10, 1).panel === '国庆节  中秋节', 'Two independent holiday slots');

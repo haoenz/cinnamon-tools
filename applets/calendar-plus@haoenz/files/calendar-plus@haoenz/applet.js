@@ -76,7 +76,7 @@ class CalendarPlus extends Applet.Applet {
         this.top.set_style('font-weight: bold; font-size: ' + large + 'px; padding: 0;');
         this.bottom.set_style('font-size: ' + small + 'px; padding: 0;');
         const p = this.prefs;
-        const dateChars = (p.solar ? 4.8 + (p.year ? 3.8 : 0) : 0) + (p.lunar ? 6 : 0);
+        const dateChars = (p.solar ? 4.8 + (p.year ? 3.8 : 0) : 0) + (p.lunar ? 5 : 0);
         const timeChars = (p.clock24 ? 3.2 : 5.2) + (p.seconds ? 1.8 : 0) + (p.weekday ? 2.65 : 0);
         this.lines.set_style('min-width: ' + Math.ceil(Math.max(dateChars * small, timeChars * large)) + 'px;');
     }
