@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 tools = sorted(root.glob("*/*@haoenz"))
-assert len(tools) == 4
+assert len(tools) == 5
 for tool in tools:
     uuid = tool.name
     src = tool / "files" / uuid
@@ -19,7 +19,13 @@ for tool in tools:
     assert meta["uuid"] == uuid
     assert json.loads((tool / "info.json").read_text())["author"] == "haoenz"
     assert meta["url"].endswith(str(tool.relative_to(root)))
-    ET.parse(tool / "preview.svg")
+    previews = list(tool.glob("preview*"))
+    assert previews
+    for preview in previews:
+        if preview.suffix == ".svg":
+            ET.parse(preview)
+        else:
+            assert preview.suffix == ".png" and preview.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     for js in src.glob("*.js"):
         subprocess.run(["cjs", "-c", "new Function(imports.byteArray.toString(imports.gi.GLib.file_get_contents(ARGV[0])[1]));", js], check=True)
     for py in src.glob("*.py"):
@@ -45,6 +51,11 @@ for tool in tools:
         base = Path(tmp) / package.stem
         assert (base / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
         assert list(base.glob("*/*@haoenz")) == [base / tool.relative_to(root)]
+        for preview in previews:
+            path = preview.relative_to(root)
+            assert (base / path).read_bytes() == preview.read_bytes()
+            for doc in ("README.md", "README.zh-CN.md"):
+                assert f"({path})" in (base / doc).read_text()
 
         def run(action):
             subprocess.run(["sh", f"scripts/{action}.sh", "all"], cwd=base, env=env,

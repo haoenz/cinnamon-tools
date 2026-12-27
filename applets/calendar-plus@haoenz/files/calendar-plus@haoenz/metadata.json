@@ -1,0 +1,10 @@
+{
+    "uuid": "calendar-plus@haoenz",
+    "name": "Calendar Plus",
+    "description": "Two-line clock, Chinese calendar, solar terms, days off and Cinnamon events.",
+    "icon": "clockenstein-calendar",
+    "max-instances": 1,
+    "cinnamon-version": ["6.8"],
+    "version": "0.1.0",
+    "url": "https://github.com/haoenz/cinnamon-tools/tree/master/applets/calendar-plus@haoenz"
+}

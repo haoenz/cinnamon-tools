@@ -1,0 +1,106 @@
+# Simplified Chinese translations for Cinnamon Tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Last-Translator: haoenz\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Calendar Plus"
+msgstr "日历增强"
+
+msgid "Two-line clock, Chinese calendar, solar terms, days off and Cinnamon events."
+msgstr "双行时钟、农历、节气、放假调休及 Cinnamon 日程。"
+
+msgid "Panel clock"
+msgstr "任务栏时钟"
+
+msgid "Use 24-hour time"
+msgstr "使用 24 小时制"
+
+msgid "Show seconds"
+msgstr "显示秒钟"
+
+msgid "Show weekday beside the time"
+msgstr "时间旁显示星期"
+
+msgid "Show Gregorian date"
+msgstr "显示公历日期"
+
+msgid "Include Gregorian year"
+msgstr "显示公历年份"
+
+msgid "Show lunar date"
+msgstr "显示农历日期"
+
+msgid "Replace dates with festivals and solar terms"
+msgstr "用节日和节气分别替代对应日期"
+
+msgid "Month view and details"
+msgstr "月历与日期详情"
+
+msgid "Show lunar dates in day cells"
+msgstr "日期格显示农历"
+
+msgid "Show stem-branch year, solar month and day"
+msgstr "显示干支年、节月及干支日"
+
+msgid "First day of week"
+msgstr "一周的开始"
+
+msgid "Monday"
+msgstr "星期一"
+
+msgid "Sunday"
+msgstr "星期日"
+
+msgid "Saturday"
+msgstr "星期六"
+
+msgid "Show ISO week numbers"
+msgstr "显示 ISO 周数"
+
+msgid "Show Cinnamon events and mark event dates"
+msgstr "显示系统日程和日程圆点"
+
+msgid "Toggle calendar"
+msgstr "打开或关闭日历"
+
+msgid "Festivals and solar terms"
+msgstr "节日和节气"
+
+msgid "National holidays"
+msgstr "法定节日"
+
+msgid "Traditional festivals"
+msgstr "传统节日"
+
+msgid "Common international festivals"
+msgstr "常见国际节日"
+
+msgid "Commemorative days"
+msgstr "纪念日"
+
+msgid "Other observances"
+msgstr "其他节日"
+
+msgid "24 solar terms"
+msgstr "二十四节气"
+
+msgid "Mainland China holiday schedules"
+msgstr "中国大陆放假调休"
+
+msgid "Mark days off and make-up workdays"
+msgstr "显示休假和补班角标"
+
+msgid "Download missing schedules from holiday-cn"
+msgstr "从 holiday-cn 自动补全缺少的年度安排"
+
+msgid "Refresh holiday schedules now"
+msgstr "立即更新放假调休数据"

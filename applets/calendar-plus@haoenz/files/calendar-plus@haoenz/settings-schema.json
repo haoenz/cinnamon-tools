@@ -1,0 +1,136 @@
+{
+    "display": {
+        "type": "section",
+        "description": "Panel clock"
+    },
+    "clock24": {
+        "type": "switch",
+        "description": "Use 24-hour time",
+        "default": true
+    },
+    "seconds": {
+        "type": "switch",
+        "description": "Show seconds",
+        "default": false
+    },
+    "weekday": {
+        "type": "switch",
+        "description": "Show weekday beside the time",
+        "default": true
+    },
+    "solar": {
+        "type": "switch",
+        "description": "Show Gregorian date",
+        "default": true
+    },
+    "year": {
+        "type": "switch",
+        "description": "Include Gregorian year",
+        "default": false,
+        "dependency": "solar"
+    },
+    "lunar": {
+        "type": "switch",
+        "description": "Show lunar date",
+        "default": true
+    },
+    "replace": {
+        "type": "switch",
+        "description": "Replace dates with festivals and solar terms",
+        "default": true
+    },
+    "calendar": {
+        "type": "section",
+        "description": "Month view and details"
+    },
+    "gridLunar": {
+        "type": "switch",
+        "description": "Show lunar dates in day cells",
+        "default": true
+    },
+    "ganzhi": {
+        "type": "switch",
+        "description": "Show stem-branch year, solar month and day",
+        "default": true
+    },
+    "start": {
+        "type": "combobox",
+        "description": "First day of week",
+        "default": "1",
+        "options": {
+            "Monday": "1",
+            "Sunday": "0",
+            "Saturday": "6"
+        }
+    },
+    "weeks": {
+        "type": "switch",
+        "description": "Show ISO week numbers",
+        "default": false
+    },
+    "events": {
+        "type": "switch",
+        "description": "Show Cinnamon events and mark event dates",
+        "default": true
+    },
+    "keyOpen": {
+        "type": "keybinding",
+        "description": "Toggle calendar",
+        "default": "<Super>c"
+    },
+    "festivals": {
+        "type": "section",
+        "description": "Festivals and solar terms"
+    },
+    "statutory": {
+        "type": "switch",
+        "description": "National holidays",
+        "default": true
+    },
+    "traditional": {
+        "type": "switch",
+        "description": "Traditional festivals",
+        "default": true
+    },
+    "international": {
+        "type": "switch",
+        "description": "Common international festivals",
+        "default": true
+    },
+    "memorial": {
+        "type": "switch",
+        "description": "Commemorative days",
+        "default": false
+    },
+    "other": {
+        "type": "switch",
+        "description": "Other observances",
+        "default": false
+    },
+    "terms": {
+        "type": "switch",
+        "description": "24 solar terms",
+        "default": true
+    },
+    "schedule": {
+        "type": "section",
+        "description": "Mainland China holiday schedules"
+    },
+    "shifts": {
+        "type": "switch",
+        "description": "Mark days off and make-up workdays",
+        "default": true
+    },
+    "auto": {
+        "type": "switch",
+        "description": "Download missing schedules from holiday-cn",
+        "default": true,
+        "dependency": "shifts"
+    },
+    "update": {
+        "type": "button",
+        "description": "Refresh holiday schedules now",
+        "callback": "refreshHolidays",
+        "dependency": "shifts"
+    }
+}

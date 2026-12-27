@@ -27,7 +27,7 @@ def entries(src):
     for path in sorted(src.rglob("*")):
         if path.is_symlink():
             raise ValueError(f"Refusing to package a symlink: {path}")
-        if path.is_file() and path.suffix in {".js", ".json", ".py", ".png", ".po", ".pot"}:
+        if path.is_file() and path.suffix in {".js", ".json", ".py", ".png", ".css", ".txt", ".po", ".pot"}:
             yield path
 
 
@@ -87,9 +87,11 @@ def package(tool):
     base = f"{name}-{meta['version']}"
     out = ROOT / "dist" / (base + ".zip")
     out.parent.mkdir(exist_ok=True)
+    previews = [tool / name for name in ("preview.svg", "preview.png", "preview-clock.png")
+                if (tool / name).is_file() and not (tool / name).is_symlink()]
     files = [ROOT / "LICENSE", ROOT / "scripts/tools.py", ROOT / "scripts/install.sh",
              ROOT / "scripts/uninstall.sh", tool / "info.json", tool / "README.md",
-             tool / "README.zh-CN.md", tool / "preview.svg", *entries(src)]
+             tool / "README.zh-CN.md", *previews, *entries(src)]
     with ZipFile(out, "w") as archive:
         for path in files:
             info = ZipInfo(f"{base}/{path.relative_to(ROOT).as_posix()}")
@@ -97,7 +99,9 @@ def package(tool):
             info.external_attr = (0o100755 if path.suffix == ".sh" else 0o100644) << 16
             archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)
         for doc in ("README.md", "README.zh-CN.md"):
-            text = (tool / doc).read_text().replace("(../../LICENSE)", "(LICENSE)").replace("(preview.svg)", f"({tool.relative_to(ROOT)}/preview.svg)")
+            text = (tool / doc).read_text().replace("(../../LICENSE)", "(LICENSE)")
+            for preview in previews:
+                text = text.replace(f"({preview.name})", f"({preview.relative_to(ROOT)})")
             archive.writestr(ZipInfo(f"{base}/{doc}"), text, compress_type=ZIP_DEFLATED)
     print(out.relative_to(ROOT))
 
