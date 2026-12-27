@@ -1,0 +1,25 @@
+# Simplified Chinese translations for Cinnamon Tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Last-Translator: haoenz\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "WeChat Work Tray"
+msgstr "微信工作号托盘图标"
+
+msgid "Tint the work account tray icon blue in the XApp Status Applet."
+msgstr "在 XApp 状态小程序中把工作号托盘图标显示为蓝色。"
+
+msgid "Work account status icon name"
+msgstr "工作号状态图标名称"
+
+msgid "Match the exact XApp status icon name. Leave empty to turn off the tint."
+msgstr "精确匹配 XApp 状态图标名称。留空可关闭着色。"

@@ -1,0 +1,55 @@
+# Simplified Chinese translations for Cinnamon Tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Last-Translator: haoenz\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "System Monitor"
+msgstr "系统监视"
+
+msgid "Show CPU, memory, network speed, temperature and power in two rows."
+msgstr "分两行显示 CPU、内存、网速、温度和功率。"
+
+msgid "No supported system monitor was found."
+msgstr "未找到支持的系统监视器。"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "Non-free"
+msgstr "非空闲"
+
+msgid "Total"
+msgstr "总量"
+
+msgid "Available"
+msgstr "可用"
+
+msgid "Free"
+msgstr "空闲"
+
+msgid "Buffers"
+msgstr "缓冲"
+
+msgid "Cache"
+msgstr "缓存"
+
+msgid "Swap"
+msgstr "交换"
+
+msgid "Interface"
+msgstr "网卡"
+
+msgid "Sent"
+msgstr "累计发送"
+
+msgid "Received"
+msgstr "接收"

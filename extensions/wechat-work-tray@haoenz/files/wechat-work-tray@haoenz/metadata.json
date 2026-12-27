@@ -1,0 +1,12 @@
+{
+    "uuid": "wechat-work-tray@haoenz",
+    "name": "WeChat Work Tray",
+    "description": "Tint the work account tray icon blue in the XApp Status Applet.",
+    "cinnamon-version": [
+        "6.6",
+        "6.8"
+    ],
+    "icon": "user-available",
+    "url": "https://github.com/haoenz/cinnamon-tools/tree/master/extensions/wechat-work-tray@haoenz",
+    "version": "0.1.0"
+}

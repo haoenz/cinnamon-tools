@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="208" viewBox="0 0 800 208" role="img">
+  <title>Two offset displays with the crossing in green and blocked edges in coral</title>
+  <rect width="800" height="208" rx="20" fill="#14242c"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" fill="#c2d8df">
+    <g fill="#243f49" stroke="#506b76" stroke-width="2">
+      <rect x="93" y="24" width="301" height="143" rx="8"/>
+      <rect x="406" y="68" width="301" height="117" rx="8"/>
+    </g>
+    <path d="M394 68V167 M406 68V167" stroke-width="5" stroke="#69e4b8"/>
+    <path d="M394 31V64 M406 171V178" stroke-width="5" stroke="#ff937c"/>
+    <path d="M344 118H456m-13-12 13 12-13 12m-86-24-13 12 13 12" fill="none" stroke="#f4fbfe" stroke-linejoin="round" stroke-width="3"/>
+    <text x="231" y="103" font-size="20">Display 1</text><text x="568" y="133" font-size="20">Display 2</text>
+    <text x="488" y="45" fill="#ffac96">Blocked</text><path d="M405 40H443" stroke="#ff937c"/>
+    <text x="326" y="190" fill="#69e4b8">Crossing</text>
+  </g>
+</svg>

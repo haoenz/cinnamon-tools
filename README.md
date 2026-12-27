@@ -1,0 +1,46 @@
+# Cinnamon Tools
+
+[简体中文](README.zh-CN.md) · [Downloads](https://github.com/haoenz/cinnamon-tools/releases) · [GPL-3.0-or-later](LICENSE)
+
+Four independent tools for the Cinnamon desktop. Each installs into your own account and ships with English and Simplified Chinese text.
+
+| Tool | What it does | Requirements |
+| --- | --- | --- |
+| [System Monitor](applets/system-monitor@haoenz/) | Read CPU load, memory use, network rates, temperature and power in two panel rows. | Horizontal panel. Sensor support depends on the hardware. |
+| [Screen Seams](extensions/screen-seams@haoenz/) | Mark where the pointer can cross between displays. | Multiple displays |
+| [Vicinae Double Tap](extensions/vicinae-double-tap@haoenz/) | Tap the same Ctrl key twice to toggle Vicinae. | Wayland and Vicinae |
+| [WeChat Work Tray](extensions/wechat-work-tray@haoenz/) | Distinguish the work account with a blue tray icon. | XApp Status Applet and a distinct status icon name |
+
+The documentation uses illustrated examples. The four tools were loaded together on Linux Mint 27 with Cinnamon 6.8.7 under Wayland.
+
+## Install a tool
+
+Download one ZIP from [Releases](https://github.com/haoenz/cinnamon-tools/releases) and extract it. Open a terminal inside the extracted folder. The following command installs the tool included in that ZIP.
+
+```sh
+sh scripts/install.sh all
+```
+
+Run the script as your normal user. It needs Python 3 and GNU gettext (`msgfmt`). On Mint you can install them with `sudo apt install python3 gettext`. The installer replaces the selected tool's code under `~/.local/share/cinnamon/` and installs translations under `~/.local/share/locale/`. Back up local code changes first.
+
+Open **System Settings → Applets** for System Monitor or **System Settings → Extensions** for the other tools. Select the tool and click **+**. If Cinnamon has cached an older copy, disable and re-enable the tool or sign out and back in.
+
+## Install from source
+
+```sh
+git clone https://github.com/haoenz/cinnamon-tools.git
+cd cinnamon-tools
+sh scripts/install.sh screen-seams
+```
+
+Use `system-monitor`, `screen-seams`, `vicinae-double-tap`, or `wechat-work-tray` to choose one. In a full checkout, `all` installs all four. Enabling each tool is a separate step.
+
+## Update or remove
+
+Disable the tool in System Settings. To update, run the installer again from the new version and re-enable the tool. To remove it, run the command below with its name. Settings under `~/.config/cinnamon/spices/` are preserved.
+
+```sh
+sh scripts/uninstall.sh screen-seams
+```
+
+See [Contributing](CONTRIBUTING.md) for tests and packaging. When [reporting a problem](https://github.com/haoenz/cinnamon-tools/issues), include the tool name, Cinnamon version, session type and steps to reproduce.

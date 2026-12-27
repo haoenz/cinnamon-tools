@@ -1,0 +1,11 @@
+{
+    "uuid": "screen-seams@haoenz",
+    "name": "Screen Seams",
+    "description": "Highlight the edges where your pointer can cross between displays.",
+    "cinnamon-version": [
+        "6.6",
+        "6.8"
+    ],
+    "url": "https://github.com/haoenz/cinnamon-tools/tree/master/extensions/screen-seams@haoenz",
+    "version": "0.1.0"
+}

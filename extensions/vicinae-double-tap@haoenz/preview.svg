@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="208" viewBox="0 0 800 208" role="img">
+  <title>Two taps on the same Ctrl key within 350 milliseconds toggle Vicinae</title>
+  <rect width="800" height="208" rx="20" fill="#14242c"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" fill="#c2d8df">
+    <g fill="#233e49" stroke="#587783" stroke-width="2">
+      <rect x="80" y="54" width="108" height="78" rx="14"/>
+      <rect x="224" y="54" width="108" height="78" rx="14"/>
+      <rect x="488" y="54" width="239" height="78" rx="14"/>
+    </g>
+    <g font-size="26" fill="#f0faff"><text x="134" y="102">Ctrl</text><text x="278" y="102">Ctrl</text><text x="626" y="102">Vicinae</text></g>
+    <g fill="none" stroke="#69e4b8" stroke-width="3"><path d="M365 93H449m-12-12 12 12-12 12"/>
+      <circle cx="531" cy="89" r="12"/><path d="M540 98l10 10"/></g>
+    <text x="206" y="170">Same key · ≤ 350 ms</text><text x="607" y="170">Show or hide</text>
+  </g>
+</svg>

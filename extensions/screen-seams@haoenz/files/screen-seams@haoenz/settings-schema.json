@@ -1,0 +1,85 @@
+{
+    "boundary-kind": {
+        "type": "combobox",
+        "default": "crossing",
+        "description": "Edges to mark",
+        "options": {
+            "Passable only": "crossing",
+            "Blocked only": "blocked",
+            "Both": "both"
+        }
+    },
+    "crossing-style": {
+        "type": "combobox",
+        "default": "uniform",
+        "description": "Passable edge colors",
+        "options": {
+            "One color": "uniform",
+            "By display pair": "paired"
+        },
+        "tooltip": "Use the same color for both sides of each pair."
+    },
+    "crossing-color": {
+        "type": "colorchooser",
+        "default": "rgb(46,224,96)",
+        "description": "Passable edge color",
+        "tooltip": "Used for uniform colors and edges without a unique display pair."
+    },
+    "pair-colors": {
+        "type": "custom",
+        "file": "pair_settings.py",
+        "widget": "PairColors",
+        "description": "Colors by display pair",
+        "dependency": "crossing-style=paired",
+        "default": {}
+    },
+    "blocked-color": {
+        "type": "colorchooser",
+        "default": "rgb(255,71,77)",
+        "description": "Blocked edge color"
+    },
+    "opacity": {
+        "type": "spinbutton",
+        "default": 85,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "units": "%",
+        "description": "Opacity"
+    },
+    "line-width": {
+        "type": "spinbutton",
+        "default": 2,
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "units": "logical pixels",
+        "description": "Line width"
+    },
+    "display-mode": {
+        "type": "combobox",
+        "default": "always",
+        "description": "Visibility",
+        "options": {
+            "Always visible": "always",
+            "When the pointer is nearby": "near",
+            "Toggle with a shortcut": "toggle"
+        }
+    },
+    "proximity": {
+        "type": "spinbutton",
+        "default": 24,
+        "min": 2,
+        "max": 250,
+        "step": 1,
+        "units": "logical pixels",
+        "description": "Proximity distance",
+        "tooltip": "Used when visibility depends on pointer distance."
+    },
+    "toggle-key": {
+        "type": "keybinding",
+        "default": "<Super><Shift>b",
+        "description": "Toggle shortcut",
+        "tooltip": "In shortcut mode, guides are visible initially."
+    }
+}

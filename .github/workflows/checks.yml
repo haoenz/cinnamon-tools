@@ -1,0 +1,59 @@
+name: Checks and packages
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+    tags: ['v*', '*-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cjs gettext gir1.2-glib-2.0
+      - name: Test code and standalone ZIPs
+        run: sh scripts/test.sh
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build tagged packages
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^([a-z-]+-)?v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            tool="${BASH_REMATCH[1]%-}"
+            version="${BASH_REMATCH[2]}"
+          else
+            exit 1
+          fi
+          sh scripts/package.sh "${tool:-all}"
+          cd dist
+          for package in *.zip; do
+            [[ "$package" == *-"$version".zip ]] || exit 1
+          done
+          sha256sum *.zip > SHA256SUMS
+      - name: Publish standalone packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS \
+            --verify-tag --title "Cinnamon Tools $GITHUB_REF_NAME" \
+            --notes 'Download the ZIP for your tool, extract it, and run `sh scripts/install.sh all` inside the extracted directory. Enable the tool in Cinnamon System Settings. Python 3 and GNU gettext are required.
+
+          下载所需工具的独立 ZIP 包，在解压后的目录里运行 `sh scripts/install.sh all`，再到 Cinnamon 系统设置中启用。安装需要 Python 3 和 GNU gettext。'

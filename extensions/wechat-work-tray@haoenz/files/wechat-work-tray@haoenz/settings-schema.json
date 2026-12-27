@@ -1,0 +1,8 @@
+{
+    "icon-name": {
+        "type": "entry",
+        "default": "wechat-work",
+        "description": "Work account status icon name",
+        "tooltip": "Match the exact XApp status icon name. Leave empty to turn off the tint."
+    }
+}

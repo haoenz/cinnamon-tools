@@ -1,0 +1,9 @@
+{
+    "uuid": "system-monitor@haoenz",
+    "name": "System Monitor",
+    "description": "Show CPU, memory, network speed, temperature and power in two rows.",
+    "icon": "utilities-system-monitor",
+    "max-instances": 1,
+    "url": "https://github.com/haoenz/cinnamon-tools/tree/master/applets/system-monitor@haoenz",
+    "version": "0.1.0"
+}

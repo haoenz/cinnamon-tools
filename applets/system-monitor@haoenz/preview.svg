@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="208" viewBox="0 0 800 208" role="img">
+  <title>Example panel readings for CPU, network, memory, temperature and battery power</title>
+  <rect width="800" height="208" rx="20" fill="#14242c"/>
+  <g font-family="DejaVu Sans, sans-serif" font-size="16" text-anchor="middle" fill="#c2d8df">
+    <rect x="126" y="51" width="548" height="106" rx="12" fill="#233a44" stroke="#415a64"/>
+    <g fill="#b0cbd4"><text x="231" y="34">CPU</text><text x="402" y="34">Upload</text><text x="576" y="34">Temperature</text>
+      <text x="231" y="186">Memory</text><text x="402" y="186">Download</text><text x="576" y="186">Battery</text></g>
+    <g font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#f2fafc">
+      <text x="231" y="92">18%</text><text x="402" y="92" fill="#78e7c2">↑ 214K/s</text><text x="576" y="92">57°C</text>
+      <text x="231" y="135">46%</text><text x="402" y="135" fill="#83cbff">↓ 3.8M/s</text><text x="576" y="135">↓12 W</text>
+    </g>
+  </g>
+</svg>

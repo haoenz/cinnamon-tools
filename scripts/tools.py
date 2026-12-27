@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Install a Cinnamon tool per user or build standalone source archives."""
+import argparse
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[1]
+SHARE = Path.home() / ".local/share"
+TOOLS = {p.name.split("@")[0]: p for kind in ("applets", "extensions")
+         for p in sorted((ROOT / kind).glob("*@haoenz")) if p.is_dir()}
+
+
+def metadata(tool):
+    src = tool / "files" / tool.name
+    meta = json.loads((src / "metadata.json").read_text())
+    if meta["uuid"] != tool.name or src.is_symlink():
+        raise ValueError(f"Unexpected UUID or symlink in {tool}")
+    return src, meta
+
+
+def entries(src):
+    for path in sorted(src.rglob("*")):
+        if path.is_symlink():
+            raise ValueError(f"Refusing to package a symlink: {path}")
+        if path.is_file() and path.suffix in {".js", ".json", ".py", ".png", ".po", ".pot"}:
+            yield path
+
+
+def install(tool):
+    src, _ = metadata(tool)
+    dest = SHARE / "cinnamon" / tool.parent.name / tool.name
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_symlink() or (dest.exists() and not owned(dest, tool)):
+        raise ValueError(f"Unexpected existing installation at {dest}")
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        stage = Path(tmp) / tool.name
+        for path in entries(src):
+            target = stage / path.relative_to(src)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target)
+        for po in (src / "po").glob("*.po"):
+            locale_dir = SHARE / "locale" / po.stem / "LC_MESSAGES"
+            locale_dir.mkdir(parents=True, exist_ok=True)
+            mo = locale_dir / (tool.name + ".mo")
+            with tempfile.NamedTemporaryFile(dir=locale_dir) as out:
+                subprocess.run(["msgfmt", "--check", "-o", out.name, po], check=True)
+                # Write only after the source catalog has passed validation.
+                if mo.is_symlink():
+                    raise ValueError(f"Unexpected catalog symlink: {mo}")
+                shutil.copyfile(out.name, mo)
+        old = Path(tmp) / "previous"
+        if dest.exists():
+            dest.rename(old)
+        try:
+            stage.rename(dest)
+        except OSError:
+            if old.exists():
+                old.rename(dest)
+            raise
+    print(f"Installed {dest}")
+
+
+def owned(dest, tool):
+    meta = dest / "metadata.json"
+    return meta.is_file() and json.loads(meta.read_text()).get("uuid") == tool.name
+
+
+def uninstall(tool):
+    dest = SHARE / "cinnamon" / tool.parent.name / tool.name
+    if dest.is_symlink() or (dest.exists() and not owned(dest, tool)):
+        raise ValueError(f"Unexpected installation at {dest}")
+    if dest.exists():
+        shutil.rmtree(dest)
+    for mo in (SHARE / "locale").glob("*/LC_MESSAGES/" + tool.name + ".mo"):
+        mo.unlink()
+    print(f"Removed {tool.name}. Cinnamon preferences are preserved.")
+
+
+def package(tool):
+    src, meta = metadata(tool)
+    name = tool.name.split("@")[0]
+    base = f"{name}-{meta['version']}"
+    out = ROOT / "dist" / (base + ".zip")
+    out.parent.mkdir(exist_ok=True)
+    files = [ROOT / "LICENSE", ROOT / "scripts/tools.py", ROOT / "scripts/install.sh",
+             ROOT / "scripts/uninstall.sh", tool / "info.json", tool / "README.md",
+             tool / "README.zh-CN.md", tool / "preview.svg", *entries(src)]
+    with ZipFile(out, "w") as archive:
+        for path in files:
+            info = ZipInfo(f"{base}/{path.relative_to(ROOT).as_posix()}")
+            info.create_system = 3
+            info.external_attr = (0o100755 if path.suffix == ".sh" else 0o100644) << 16
+            archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)
+        for doc in ("README.md", "README.zh-CN.md"):
+            text = (tool / doc).read_text().replace("(../../LICENSE)", "(LICENSE)").replace("(preview.svg)", f"({tool.relative_to(ROOT)}/preview.svg)")
+            archive.writestr(ZipInfo(f"{base}/{doc}"), text, compress_type=ZIP_DEFLATED)
+    print(out.relative_to(ROOT))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["install", "uninstall", "package"])
+    parser.add_argument("tool", choices=[*TOOLS, "all"])
+    args = parser.parse_args()
+    action = {"install": install, "uninstall": uninstall, "package": package}[args.action]
+    for name, tool in TOOLS.items():
+        if args.tool in (name, "all"):
+            action(tool)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,11 @@
+{
+    "uuid": "vicinae-double-tap@haoenz",
+    "name": "Vicinae Double Tap",
+    "description": "Tap the same Ctrl key twice to toggle Vicinae on Cinnamon Wayland.",
+    "cinnamon-version": [
+        "6.8"
+    ],
+    "icon": "input-keyboard",
+    "url": "https://github.com/haoenz/cinnamon-tools/tree/master/extensions/vicinae-double-tap@haoenz",
+    "version": "0.1.0"
+}

@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Validate all standalone ZIPs and their user-install lifecycle."""
+import gettext
+import json
+import os
+import subprocess
+import tempfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from zipfile import ZipFile
+
+root = Path(__file__).resolve().parents[1]
+tools = sorted(root.glob("*/*@haoenz"))
+assert len(tools) == 4
+for tool in tools:
+    uuid = tool.name
+    src = tool / "files" / uuid
+    meta = json.loads((src / "metadata.json").read_text())
+    assert meta["uuid"] == uuid
+    assert json.loads((tool / "info.json").read_text())["author"] == "haoenz"
+    assert meta["url"].endswith(str(tool.relative_to(root)))
+    ET.parse(tool / "preview.svg")
+    for js in src.glob("*.js"):
+        subprocess.run(["cjs", "-c", "new Function(imports.byteArray.toString(imports.gi.GLib.file_get_contents(ARGV[0])[1]));", js], check=True)
+    for py in src.glob("*.py"):
+        compile(py.read_text(), str(py), "exec")
+    labels = [meta["name"], meta["description"]]
+    schema = src / "settings-schema.json"
+    if schema.exists():
+        for setting in json.loads(schema.read_text()).values():
+            labels.extend(setting.get("options", {}))
+            for key in ("description", "tooltip", "units"):
+                if setting.get(key) and setting[key] != "%":
+                    labels.append(setting[key])
+
+    slug = uuid.split("@")[0]
+    package = root / "dist" / f"{slug}-{meta['version']}.zip"
+    with tempfile.TemporaryDirectory() as tmp:
+        home = Path(tmp) / "home"
+        env = dict(os.environ, HOME=str(home))
+        with ZipFile(package) as archive:
+            assert archive.testzip() is None
+            assert all(n.startswith(package.stem + "/") and ".." not in Path(n).parts for n in archive.namelist())
+            archive.extractall(tmp)
+        base = Path(tmp) / package.stem
+        assert (base / "LICENSE").read_bytes() == (root / "LICENSE").read_bytes()
+        assert list(base.glob("*/*@haoenz")) == [base / tool.relative_to(root)]
+
+        def run(action):
+            subprocess.run(["sh", f"scripts/{action}.sh", "all"], cwd=base, env=env,
+                           stdout=subprocess.DEVNULL, check=True)
+
+        prefs = home / ".config/cinnamon/spices" / uuid / "test.json"
+        prefs.parent.mkdir(parents=True)
+        prefs.write_text("preserve me")
+        run("install")
+        run("install")
+        data = home / ".local/share"
+        installed = data / "cinnamon" / tool.parent.name / uuid
+        for f in src.rglob("*"):
+            if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".mo":
+                assert (installed / f.relative_to(src)).read_bytes() == f.read_bytes()
+        translated = gettext.translation(uuid, data / "locale", languages=["zh_CN"])
+        for text in labels:
+            assert translated.gettext(text) != text, text
+        run("uninstall")
+        assert not installed.exists() and not list(data.rglob("*.mo"))
+        assert prefs.read_text() == "preserve me"
+        print(f"OK  {uuid} metadata, translations, archive, install, upgrade and uninstall")

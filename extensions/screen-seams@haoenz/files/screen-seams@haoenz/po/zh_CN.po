@@ -1,0 +1,106 @@
+# Simplified Chinese translations for Cinnamon Tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Last-Translator: haoenz\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Screen Seams"
+msgstr "跨屏边界指示"
+
+msgid "Highlight the edges where your pointer can cross between displays."
+msgstr "标出鼠标可以跨越的显示器边界。"
+
+msgid "Edges to mark"
+msgstr "标记哪些边界"
+
+msgid "Passable only"
+msgstr "仅可跨屏"
+
+msgid "Blocked only"
+msgstr "仅不可跨屏"
+
+msgid "Both"
+msgstr "同时标记两种"
+
+msgid "Passable edge colors"
+msgstr "可跨屏边界配色"
+
+msgid "One color"
+msgstr "统一颜色"
+
+msgid "By display pair"
+msgstr "按显示器配对着色"
+
+msgid "Use the same color for both sides of each pair."
+msgstr "同一对显示器的可跨屏边界用同色，其他配对用不同颜色。"
+
+msgid "Passable edge color"
+msgstr "可跨屏颜色"
+
+msgid "Used for uniform colors and edges without a unique display pair."
+msgstr "用于统一颜色模式，也用于没有唯一配对的可跨屏边界。"
+
+msgid "Colors by display pair"
+msgstr "各对显示器的颜色"
+
+msgid "Blocked edge color"
+msgstr "不可跨屏颜色"
+
+msgid "Opacity"
+msgstr "不透明度"
+
+msgid "logical pixels"
+msgstr "逻辑像素"
+
+msgid "Line width"
+msgstr "线条宽度"
+
+msgid "Visibility"
+msgstr "显示模式"
+
+msgid "Always visible"
+msgstr "常驻显示"
+
+msgid "When the pointer is nearby"
+msgstr "鼠标靠近该边界时显示"
+
+msgid "Toggle with a shortcut"
+msgstr "用快捷键切换显示"
+
+msgid "Proximity distance"
+msgstr "鼠标靠近距离"
+
+msgid "Used when visibility depends on pointer distance."
+msgstr "用于鼠标靠近模式。"
+
+msgid "Toggle shortcut"
+msgstr "切换显示快捷键"
+
+msgid "In shortcut mode, guides are visible initially."
+msgstr "用于快捷键模式。进入该模式时标记初始可见。"
+
+#, c-format
+msgid "Shortcut unavailable (%s). Choose another in the extension settings."
+msgstr "快捷键 %s 不可用，请在扩展设置中更换。"
+
+msgid "No pairs of displays to configure."
+msgstr "当前没有可配置的跨屏配对。"
+
+#, c-format
+msgid "Choose a color for %s"
+msgstr "选择 %s 的颜色"
+
+#, c-format
+msgid "Color for %s"
+msgstr "%s 的颜色"
+
+msgid "Reset to automatic"
+msgstr "恢复自动"
