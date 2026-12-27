@@ -2,17 +2,18 @@
 
 [简体中文](README.zh-CN.md) · [Downloads](https://github.com/haoenz/cinnamon-tools/releases) · [GPL-3.0-or-later](LICENSE)
 
-Two panel applets and three extensions for the Cinnamon desktop. Each installs separately into your own account. Guides and settings are available in English and Simplified Chinese.
+Two panel applets and four extensions for the Cinnamon desktop. Each installs separately into your own account. Guides and settings are available in English and Simplified Chinese.
 
 | Tool | What it does | Requirements |
 | --- | --- | --- |
 | [Calendar Plus](applets/calendar-plus@haoenz/) | Show a two-line clock, lunar dates, solar terms, mainland holidays and system events. | Horizontal panel, Cinnamon 6.8. Calendar in Chinese, Beijing time. |
 | [System Monitor](applets/system-monitor@haoenz/) | Read CPU load, memory use, network rates, temperature and power in two panel rows. | Horizontal panel. Sensor support depends on the hardware. |
+| [Notification Plus](extensions/notification-plus@haoenz/) | Group banners by app, browse messages and use their original actions. | Cinnamon 6.8 |
 | [Screen Seams](extensions/screen-seams@haoenz/) | Mark where the pointer can cross between displays. | Multiple displays |
 | [Vicinae Double Tap](extensions/vicinae-double-tap@haoenz/) | Tap the same Ctrl key twice to toggle Vicinae. | Wayland and Vicinae |
 | [WeChat Work Tray](extensions/wechat-work-tray@haoenz/) | Distinguish the work account with a blue tray icon. | XApp Status Applet and a distinct status icon name |
 
-Tested on Linux Mint 27 with Cinnamon 6.8.7 under Wayland. Calendar Plus shows sample events in its preview.
+Tested on Linux Mint 27 with Cinnamon 6.8.7 under Wayland. Calendar Plus and Notification Plus use sample data in their previews.
 
 ## Install a tool
 
@@ -34,7 +35,7 @@ cd cinnamon-tools
 sh scripts/install.sh screen-seams
 ```
 
-Use `calendar-plus`, `system-monitor`, `screen-seams`, `vicinae-double-tap`, or `wechat-work-tray` to choose one. In a full checkout, `all` installs all five. Enabling each tool is a separate step.
+Use `calendar-plus`, `system-monitor`, `notification-plus`, `screen-seams`, `vicinae-double-tap`, or `wechat-work-tray` to choose one. In a full checkout, `all` installs all six. Enabling each tool is a separate step.
 
 ## Update or remove
 

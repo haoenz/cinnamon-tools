@@ -1,0 +1,28 @@
+# Simplified Chinese translations for Cinnamon Tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Last-Translator: haoenz\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Notification Plus"
+msgstr "通知增强"
+
+msgid "Group Cinnamon notification banners by app in a compact stack of frosted cards."
+msgstr "按应用分组，以紧凑的毛玻璃卡片显示 Cinnamon 通知。"
+
+msgid "Dismiss notification"
+msgstr "关闭这条通知"
+
+msgid "Next notification from this app"
+msgstr "查看此应用的下一条通知"
+
+msgid "Notification"
+msgstr "通知"

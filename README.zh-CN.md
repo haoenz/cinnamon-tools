@@ -2,17 +2,18 @@
 
 [English](README.md) · [下载](https://github.com/haoenz/cinnamon-tools/releases) · [GPL-3.0-or-later](LICENSE)
 
-两款 Cinnamon 面板小程序和三款扩展，可单独安装，仅影响当前用户。使用说明和设置支持简体中文和英文。
+两款 Cinnamon 面板小程序和四款扩展，可单独安装，仅影响当前用户。使用说明和设置支持简体中文和英文。
 
 | 工具 | 功能 | 使用条件 |
 | --- | --- | --- |
 | [日历增强](applets/calendar-plus@haoenz/README.zh-CN.md) | 双行时钟、农历、节气、中国大陆放假调休和系统日程 | 横向面板，Cinnamon 6.8，中文日历，北京时间 |
 | [系统监视](applets/system-monitor@haoenz/README.zh-CN.md) | 在面板上分两行显示 CPU、内存、网速、温度和功率 | 横向面板，传感器读数取决于硬件 |
+| [通知增强](extensions/notification-plus@haoenz/README.zh-CN.md) | 按应用分组显示通知，可切换消息并使用原有操作按钮 | Cinnamon 6.8 |
 | [跨屏边界指示](extensions/screen-seams@haoenz/README.zh-CN.md) | 标出鼠标能从哪里移动到另一块屏幕 | 多显示器 |
 | [双击 Ctrl 打开 Vicinae](extensions/vicinae-double-tap@haoenz/README.zh-CN.md) | 连按两次同侧 Ctrl 键，显示或隐藏启动器 | Wayland 会话和 Vicinae |
 | [微信工作号托盘图标](extensions/wechat-work-tray@haoenz/README.zh-CN.md) | 将工作号图标染成蓝色，方便区分账号 | XApp 状态小程序和独立的状态图标名称 |
 
-五款工具均在 Linux Mint 27、Cinnamon 6.8.7 的 Wayland 会话中验证过。日历增强的预览图使用示例日程。
+六款工具均在 Linux Mint 27、Cinnamon 6.8.7 的 Wayland 会话中验证过。日历增强和通知增强的预览图使用示例数据。
 
 ## 从独立安装包安装
 
@@ -34,7 +35,7 @@ cd cinnamon-tools
 sh scripts/install.sh screen-seams
 ```
 
-可选名称为 `calendar-plus`、`system-monitor`、`screen-seams`、`vicinae-double-tap` 和 `wechat-work-tray`。在完整仓库中使用 `all` 会安装全部五款工具。安装后按需启用。
+可选名称为 `calendar-plus`、`system-monitor`、`notification-plus`、`screen-seams`、`vicinae-double-tap` 和 `wechat-work-tray`。在完整仓库中使用 `all` 会安装全部六款工具。安装后按需启用。
 
 ## 更新和卸载
 

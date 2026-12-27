@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 tools = sorted(root.glob("*/*@haoenz"))
-assert len(tools) == 5
+assert len(tools) == 6
 for tool in tools:
     uuid = tool.name
     src = tool / "files" / uuid

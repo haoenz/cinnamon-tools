@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.np-card {
+    background-color: rgba(31, 34, 40, 0.90);
+    background-blur: 3px;
+    color: #f6f7fa;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.32);
+}
+.np-card:hover, .np-card:focus { background-color: rgba(40, 44, 51, 0.94); }
+.np-card.np-urgent { border-color: rgba(255, 160, 132, 0.8); }
+.np-row { spacing: 12px; }
+.np-lines { spacing: 3px; }
+.np-heading { spacing: 7px; }
+.np-app { color: #a5b9d0; font-size: 0.85em; font-weight: 600; }
+.np-urgent .np-app { color: #ffbba2; }
+.np-title { font-size: 1.02em; font-weight: bold; color: #fafbff; }
+.np-body { font-size: 0.94em; color: #d8dce3; }
+.np-close { padding: 3px; border-radius: 11px; color: #dfe3ea; }
+.np-counter { color: #bbddff; background-color: rgba(104, 169, 247, 0.18);
+              border-radius: 10px; padding: 1px 8px; font-size: 0.82em; font-weight: bold; }
+.np-actions { padding-top: 7px; spacing: 6px; }
+.np-action { border-radius: 9px; background-color: rgba(255,255,255,0.10);
+             color: #f2f5fa; padding: 5px 10px; font-size: 0.9em; font-weight: bold; }
+.np-close:hover, .np-close:focus, .np-counter:hover, .np-counter:focus,
+.np-action:hover, .np-action:focus { background-color: rgba(255,255,255,0.22); }

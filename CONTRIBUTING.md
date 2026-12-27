@@ -11,7 +11,7 @@ sh scripts/test.sh
 sh scripts/package.sh all
 ```
 
-Automated tests use a temporary home for the installer. They exercise geometry, simulated compositor callbacks, tray updates, key bindings and live Linux sampling. Also test changes to the UI in Cinnamon. Enable the tool, check the feature, disable it, and verify that callbacks, guides and shortcuts have been released. Report the Cinnamon version and session type used.
+Automated tests use a temporary home for the installer. They exercise geometry, simulated compositor callbacks, notification grouping and timing, tray updates, key bindings and live Linux sampling. Also test changes to the UI in Cinnamon. Enable the tool, check the feature, disable it, and verify that callbacks, guides and shortcuts have been released. Report the Cinnamon version and session type used. Use sample data in screenshots.
 
 ## Calendar Plus data
 
