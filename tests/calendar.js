@@ -51,9 +51,15 @@ check(date(2026, 2, 3).ganzhiMonth === '己丑月' && date(2026, 2, 4).ganzhiMon
     date(2026, 2, 4).ganzhiYear === '乙巳年' && date(2026, 2, 17).ganzhiYear === '丙午年',
     'Jie changes the supplemental month while Spring Festival changes the year');
 check(date(2026, 12, 28).panel === '12月28日  冬月二十' && date(2026, 12, 9).subtitle === '冬月' &&
-    date(2027, 1, 8).subtitle === '腊月' && date(2027, 1, 15).tooltip.includes('腊月初八') &&
+    date(2027, 1, 8).subtitle === '腊月' && date(2027, 1, 15).detail.includes('腊月初八') &&
     date(2027, 1, 15).panel === '1月15日  腊八节' && date(2027, 2, 6).lunar.date === '正月初一',
-    'Traditional month names in the clock, grid and tooltip preserve festival replacement');
+    'Traditional month names in the clock, grid and details preserve festival replacement');
+const normal = date(2026, 12, 9);
+const holiday = date(2026, 10, 1);
+check(normal.detail === '丙午年 庚子月 冬月初一 丁巳日' && normal.notes === '' &&
+    normal.accessibleName.includes('2026年12月9日  星期三'), 'Single lunar detail line and accessible Gregorian date');
+check(holiday.detail === '丙午年 丁酉月 八月廿一 戊申日' && holiday.notes === '国庆节 · 放假' &&
+    date(2020, 10, 1).notes === '国庆节 · 中秋节', 'Festival names and shifts stay on a separate line');
 check(date(2025, 7, 25).lunar.date === '闰六月初一' && date(2033, 12, 22).lunar.date === '闰冬月初一',
     'Leap sixth and leap eleventh months');
 check(date(2026, 2, 16).panel === '2月16日  除夕' && date(2026, 2, 17).panel === '2月17日  春节', 'Short lunar New Year’s Eve');
@@ -69,7 +75,7 @@ check(date(2026, 1, 1).panel.startsWith('元旦  ') && date(2026, 5, 1).panel.st
 check(date(2026, 10, 2).panel.startsWith('10月2日') && date(2026, 10, 2).shift.isOffDay &&
     !date(2026, 10, 10).shift.isOffDay, 'Days off and make-up workdays do not replace dates');
 check(date(2026, 2, 17, {replace: false}).panel === '2月17日  正月初一' &&
-    date(2026, 2, 17, {ganzhi: false, shifts: false}).cycles === '', 'Display preferences');
+    date(2026, 2, 17, {ganzhi: false, shifts: false}).detail === '正月初一', 'Display preferences');
 const timestamp = Date.parse('2026-02-16T16:00:00Z');
 check(D.beijing(timestamp - 1).today + 1 === D.beijing(timestamp).today &&
     D.timeLine(D.beijing(timestamp), prefs) === '00:00  周二', 'Beijing midnight and weekday');

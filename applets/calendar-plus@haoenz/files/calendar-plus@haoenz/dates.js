@@ -115,14 +115,14 @@ function describe(table, n, prefs, holidays) {
     ].filter(Boolean).join('  ');
     const weekdayName = '星期' + '日一二三四五六'[weekday];
     const full = year + '年' + month + '月' + day + '日  ' + weekdayName;
-    const lunarLine = '农历 ' + (prefs.ganzhi ? ganzhiYear + ' ' : '') + lunar.date;
-    const cycles = prefs.ganzhi ? '节月 ' + ganzhiMonth + ' · ' + ganzhiDay : '';
-    const notes = [...tags];
-    if (shift) notes.push((tags.includes(shift.name) ? '' : shift.name) + (shift.isOffDay ? '放假' : '补班'));
-    return {...d, n, lunar, term, shift, tags, panel, full, lunarLine, cycles,
-        ganzhiYear, ganzhiMonth, ganzhiDay, notes: notes.join(' · '),
+    const detail = prefs.ganzhi ? [ganzhiYear, ganzhiMonth, lunar.date, ganzhiDay].join(' ') : lunar.date;
+    const annotations = [...tags];
+    if (shift) annotations.push((tags.includes(shift.name) ? '' : shift.name) + (shift.isOffDay ? '放假' : '补班'));
+    const notes = annotations.join(' · ');
+    return {...d, n, lunar, term, shift, tags, panel, detail, notes,
+        ganzhiYear, ganzhiMonth, ganzhiDay,
         subtitle: tags[0] || (prefs.gridLunar ? lunar.short : ''),
-        tooltip: [full, lunarLine, cycles, notes.join(' · ')].filter(Boolean).join('\n')};
+        accessibleName: [full, detail, notes].filter(Boolean).join('，')};
 }
 
 function shiftMonth(n, delta) {

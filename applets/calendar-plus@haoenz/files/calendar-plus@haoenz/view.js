@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const {St, Clutter, Pango} = imports.gi;
-const {Tooltip} = imports.ui.tooltips;
 const Me = imports.ui.extension.getCurrentExtension();
 const Dates = Me.imports.dates;
 const Events = Me.imports.agenda;
@@ -10,18 +9,15 @@ function label(text, style) {
     return new St.Label({text, style_class: style, x_align: CENTER, y_align: CENTER});
 }
 
-function button(text, style, clicked, hint) {
+function button(text, style, clicked, accessibleName) {
     const actor = new St.Button({label: text, style_class: style, can_focus: true, track_hover: true});
     actor.connect('clicked', clicked);
-    if (hint) {
-        actor.accessible_name = hint;
-        new Tooltip(actor, hint);
-    }
+    if (accessibleName) actor.accessible_name = accessibleName;
     return actor;
 }
 
-function iconButton(name, hint, clicked) {
-    const actor = button('', 'cp-action cp-icon', clicked, hint);
+function iconButton(name, accessibleName, clicked) {
+    const actor = button('', 'cp-action cp-icon', clicked, accessibleName);
     actor.set_child(new St.Icon({icon_name: name, icon_type: St.IconType.SYMBOLIC, icon_size: 16}));
     return actor;
 }
@@ -30,7 +26,7 @@ function dateCell(info, selected, today, dim, choose) {
     const classes = ['calendar-day-base', 'calendar-day', 'cp-day',
         today ? 'calendar-today' : 'calendar-not-today'];
     if (info.tags.length) classes.push('cp-festival');
-    const actor = button('', classes.join(' '), () => choose(info.n), info.tooltip);
+    const actor = button('', classes.join(' '), () => choose(info.n), info.accessibleName);
     if (selected) actor.add_style_pseudo_class('selected');
     // Equal side slots keep single- and double-digit dates on the same axis.
     const column = new St.BoxLayout({vertical: true});
@@ -68,7 +64,7 @@ var CalendarView = class CalendarView {
         this.arrows = [];
         const nav = (icon, delta, normal, picker) => {
             const actor = iconButton(icon, null, () => this.move(delta));
-            this.arrows.push({actor, tip: new Tooltip(actor, normal), normal, picker});
+            this.arrows.push({actor, normal, picker});
             header.add_child(actor);
         };
         nav('go-first-symbolic', -12, '上一年', '前十年');
@@ -83,13 +79,15 @@ var CalendarView = class CalendarView {
         this.actor.add_child(header);
         this.holder = new St.Bin({style_class: 'cp-grid'});
         this.actor.add_child(this.holder);
-        const detail = new St.BoxLayout({vertical: true, style_class: 'cp-detail'});
+        // Keep the same two-line area when only the date is visible.
+        const detail = new St.Bin({style_class: 'cp-detail', x_fill: true,
+            y_fill: false, y_align: St.Align.MIDDLE});
+        const lines = new St.BoxLayout({vertical: true, style_class: 'cp-detail-lines'});
         this.date = label('', 'cp-full');
-        this.lunar = label('', 'cp-lunar');
         this.tags = label('', 'cp-tags');
-        detail.add_child(this.date);
-        detail.add_child(this.lunar);
-        detail.add_child(this.tags);
+        lines.add_child(this.date);
+        lines.add_child(this.tags);
+        detail.set_child(lines);
         this.actor.add_child(detail);
         const actions = new St.BoxLayout({style_class: 'cp-actions'});
         actions.add(button('今天', 'cp-action', () => owner.select(owner.today)), {expand: true});
@@ -111,16 +109,12 @@ var CalendarView = class CalendarView {
     draw() {
         const o = this.owner;
         const info = o.details(o.selected);
-        this.date.text = info.full + '  ·  ' + info.lunarLine;
-        this.lunar.text = info.cycles;
-        this.lunar.visible = !!info.cycles;
+        this.date.text = info.detail;
         this.tags.text = info.notes;
         this.tags.visible = !!info.notes;
         this.title.label = (this.pickYear || info.year) + '年' + (this.pickYear ? '' : '  ' + info.month + '月');
-        for (const {actor, tip, normal, picker} of this.arrows) {
+        for (const {actor, normal, picker} of this.arrows)
             actor.accessible_name = this.pickYear ? picker : normal;
-            tip.set_text(actor.accessible_name);
-        }
         const grid = new St.Table({homogeneous: false, style_class: 'cp-table'});
         this.cells = [];
         if (this.pickYear) {
@@ -164,7 +158,7 @@ var CalendarView = class CalendarView {
 var EventView = class EventView {
     constructor(owner) {
         this.owner = owner;
-        this.actor = new St.BoxLayout({vertical: true, style_class: 'calendar-events-main-box cp-agenda'});
+        this.actor = new St.BoxLayout({vertical: true, style_class: 'calendar-events-main-box'});
         this.heading = button('', 'calendar-events-date-label cp-action', () => owner.launch());
         this.actor.add_child(this.heading);
         this.empty = new St.Button({style_class: 'calendar-events-no-events-button', can_focus: true,

@@ -113,7 +113,7 @@ class CalendarPlus extends Applet.Applet {
         const info = this.details(this.today);
         this.bottom.text = info.panel;
         this.bottom.visible = !!info.panel;
-        this.set_applet_tooltip(info.tooltip);
+        this.bottom.accessible_name = info.accessibleName;
         if (old !== undefined && old !== this.today)
             this.select(this.selected === old ? this.today : this.selected);
     }
