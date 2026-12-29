@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 tools = sorted(root.glob("*/*@haoenz"))
-assert len(tools) == 6
+assert len(tools) == 7
 for tool in tools:
     uuid = tool.name
     src = tool / "files" / uuid
@@ -77,6 +77,14 @@ for tool in tools:
         translated = gettext.translation(uuid, data / "locale", languages=["zh_CN"])
         for text in labels:
             assert translated.gettext(text) != text, text
+        if slug == "control-center":
+            locale = installed / "locale" / meta["version"]
+            bundled = locale / "zh_CN/LC_MESSAGES" / catalog.name
+            assert bundled.read_bytes() == catalog.read_bytes()
+            zh = gettext.translation(uuid, locale, languages=["zh_CN"])
+            en = gettext.translation(uuid, locale, languages=["en_US"], fallback=True)
+            for text in ["Display layouts", "Wi-Fi signal display", "Reconnect to…", "Forget network"]:
+                assert zh.gettext(text) != text and en.gettext(text) == text, text
         run("uninstall")
         assert not installed.exists() and not list(data.rglob("*.mo"))
         assert prefs.read_text() == "preserve me"

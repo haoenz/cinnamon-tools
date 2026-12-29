@@ -1,0 +1,49 @@
+{
+    "keyOpen": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Open or close Control Center"
+    },
+    "wifiSignalUnit": {
+        "type": "combobox",
+        "description": "Wi-Fi signal display",
+        "default": "percent",
+        "options": {
+            "Percentage (%)": "percent",
+            "Signal strength (dBm)": "dbm"
+        },
+        "tooltip": "Applies to the network list and details. An approximation sign (≈) marks estimates."
+    },
+    "collect": {
+        "type": "switch",
+        "default": true,
+        "description": "Collect unpinned XApp icons in the grid",
+        "tooltip": "Keep the XApp Status Applet on this panel. Use the pin button in the tray editor to leave individual apps on the panel."
+    },
+    "compact": {
+        "type": "switch",
+        "default": false,
+        "description": "Hide duplicate sound, network and power buttons",
+        "tooltip": "Only hide built-in buttons on this panel while their controls are available. Panel edit mode restores them."
+    },
+    "layout": {
+        "type": "generic",
+        "default": ["wifi", "bluetooth", "night", "profile", "volume", "brightness", "displays", "tray", "microphone"]
+    },
+    "displayLayouts": {
+        "type": "generic",
+        "default": {"saved": [], "extended": null}
+    },
+    "hidden": {
+        "type": "generic",
+        "default": ["microphone"]
+    },
+    "pins": {
+        "type": "generic",
+        "default": ["wechat", "wechat-work", "weixin", "com.tencent.wechat"]
+    },
+    "trayOrder": {
+        "type": "generic",
+        "default": []
+    }
+}

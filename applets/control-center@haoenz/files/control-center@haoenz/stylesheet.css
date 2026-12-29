@@ -1,0 +1,120 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+.ctc-menu .popup-menu-content { padding: 0; }
+.ctc-root { width: 362px; spacing: 12px; padding: 14px 16px 12px; }
+.ctc-header { padding: 0 2px; spacing: 8px; }
+.ctc-title { font-size: 1.32em; font-weight: bold; }
+.ctc-body, .ctc-pair { spacing: 10px; }
+.ctc-action, .ctc-power, .ctc-done { padding: 8px; border-radius: 10px; }
+.ctc-action:hover, .ctc-action:focus, .ctc-power:hover, .ctc-power:focus,
+.ctc-done:hover, .ctc-done:focus, .ctc-cell:hover, .ctc-cell:focus,
+.ctc-toggle:hover, .ctc-toggle:focus, .ctc-next:hover, .ctc-next:focus,
+.ctc-link:hover, .ctc-link:focus { background-color: rgba(128, 138, 155, 0.23); }
+.ctc-tile, .ctc-card { border-radius: 14px; background-color: rgba(128, 138, 155, 0.14); }
+.ctc-tile { width: 176px; }
+.ctc-toggle { padding: 13px 0 13px 14px; border-radius: 14px 0 0 14px; }
+.ctc-tile-inner { spacing: 11px; }
+.ctc-tile-text { width: 93px; spacing: 3px; }
+.ctc-name, .ctc-done { font-weight: bold; }
+.ctc-detail, .ctc-value { font-size: 0.93em; }
+.ctc-next { border-radius: 0 14px 14px 0; padding: 0 9px; }
+.ctc-active { background-color: #3369b8; color: white; }
+.ctc-active .ctc-detail { color: #e1edff; }
+.ctc-active .ctc-next:hover, .ctc-active .ctc-toggle:hover { background-color: rgba(255,255,255,0.13); }
+.ctc-power-saver StIcon, .ctc-power-saver .ctc-detail { color: #67d7a0; }
+.ctc-balanced StIcon, .ctc-balanced .ctc-detail { color: #82b7ff; }
+.ctc-performance StIcon, .ctc-performance .ctc-detail { color: #ffb668; }
+.ctc-light .ctc-power-saver StIcon, .ctc-light .ctc-power-saver .ctc-detail { color: #116a44; }
+.ctc-light .ctc-balanced StIcon, .ctc-light .ctc-balanced .ctc-detail { color: #205ba3; }
+.ctc-light .ctc-performance StIcon, .ctc-light .ctc-performance .ctc-detail { color: #924500; }
+.ctc-profile-selected.ctc-power-saver { background-color: rgba(53,185,128,0.16); }
+.ctc-profile-selected.ctc-balanced { background-color: rgba(72,139,232,0.18); }
+.ctc-profile-selected.ctc-performance { background-color: rgba(255,151,70,0.15); }
+.ctc-profile-selected.ctc-power-saver:hover, .ctc-profile-selected.ctc-power-saver:focus { background-color: rgba(53,185,128,0.25); }
+.ctc-profile-selected.ctc-balanced:hover, .ctc-profile-selected.ctc-balanced:focus { background-color: rgba(72,139,232,0.27); }
+.ctc-profile-selected.ctc-performance:hover, .ctc-profile-selected.ctc-performance:focus { background-color: rgba(255,151,70,0.24); }
+.ctc-wifi-list { padding: 4px; }
+.ctc-wifi-title { max-width: 234px; }
+.ctc-wifi-toggle { padding: 5px 3px; }
+.ctc-wifi-refresh { spacing: 6px; }
+.ctc-wifi-summary { padding: 13px 15px; spacing: 12px; }
+.ctc-wifi-summary-text { spacing: 4px; }
+.ctc-wifi-fields { padding: 9px 14px; spacing: 5px; }
+.ctc-wifi-field { spacing: 9px; padding: 2px 0; }
+.ctc-wifi-value { max-width: 207px; font-weight: bold; text-align: right; }
+.ctc-wifi-warning { max-width: 328px; }
+.ctc-wifi-secret { max-width: 326px; padding: 12px 16px; font-family: monospace; }
+.ctc-wifi-copy { padding: 5px; border-radius: 7px; }
+.ctc-wifi-more { padding: 9px 12px 9px 0; border-radius: 10px; }
+.ctc-wifi-copy:hover, .ctc-wifi-more:hover, .ctc-wifi-more:focus, .ctc-wifi-toggle:focus {
+    background-color: rgba(128,138,155,0.23);
+}
+.ctc-wifi-danger { color: #ff8989; }
+.ctc-wifi-limited { color: #ffb668; }
+.ctc-light .ctc-wifi-danger { color: #aa1c2e; }
+.ctc-light .ctc-wifi-limited { color: #924500; }
+.ctc-wifi-row { padding: 5px 10px; spacing: 9px; }
+.ctc-wifi-icon { min-width: 42px; }
+.ctc-wifi-generation { min-width: 8px; font-size: 12px; font-weight: bold; }
+.ctc-wifi-band { padding: 0 2px; font-size: 10px; font-weight: bold; text-align: center;
+    background-color: rgba(128,138,155,0.22); border-radius: 5px; }
+.ctc-active .ctc-wifi-band { background-color: rgba(255,255,255,0.19); }
+.ctc-wifi-name { min-width: 0; spacing: 6px; }
+.ctc-wifi-name StLabel { max-width: 164px; }
+.ctc-wifi-name .ctc-detail { font-size: 0.85em; color: #bcc3cd; }
+.ctc-light .ctc-wifi-name .ctc-detail { color: #545b66; }
+.ctc-active .ctc-wifi-name .ctc-detail { color: white; }
+.ctc-wifi-heading { padding-left: 2px; }
+.ctc-wifi-heading .ctc-done { padding: 3px 8px; }
+.ctc-wifi-strength { width: 46px; text-align: right; }
+.ctc-wifi-strength.ctc-wifi-dbm { width: 75px; }
+.ctc-wifi-spacer { width: 16px; }
+.ctc-wifi-option { border-radius: 11px; }
+.ctc-wifi-option:hover, .ctc-wifi-option:focus { background-color: rgba(128,138,155,0.23); }
+.ctc-wifi-option.ctc-active:hover, .ctc-wifi-option.ctc-active:focus { background-color: #437cc9; }
+.ctc-active.ctc-wifi-danger-bg { background-color: #a13845; }
+.ctc-active.ctc-wifi-limited-bg { background-color: #944d10; }
+.ctc-bt-group { padding: 5px; }
+.ctc-bt-row { padding: 7px 10px; spacing: 12px; }
+.ctc-bt-row StLabel { max-width: 294px; }
+.ctc-bt-child { padding-left: 38px; }
+.ctc-bt-child StLabel { max-width: 266px; }
+.ctc-bt-action { border-radius: 9px; }
+.ctc-bt-action:hover, .ctc-bt-action:focus { background-color: rgba(128,138,155,0.23); }
+.ctc-levels { padding: 10px 7px; spacing: 6px; }
+.ctc-level { spacing: 8px; }
+.ctc-root .ctc-slider { height: 22px; -slider-height: 6px; -slider-handle-radius: 7px;
+    -slider-background-color: rgba(128,138,155,0.42); -slider-active-background-color: #5895ed;
+    -slider-border-width: 0; }
+.ctc-value { width: 38px; text-align: right; }
+.ctc-tray { padding: 6px 12px 11px; spacing: 5px; }
+.ctc-tray-title { padding-left: 4px; }
+.ctc-icons { spacing: 4px; }
+.ctc-cell { width: 53px; height: 44px; border-radius: 10px; }
+.ctc-tray-menu {
+    min-width: 172px; padding: 5px; border: 1px solid rgba(128,138,155,0.42);
+    border-radius: 11px; box-shadow: 0 3px 12px rgba(0,0,0,0.38);
+}
+.ctc-tray-menu .popup-menu-item { padding: 6px 12px; spacing: 10px; border-radius: 7px; }
+.ctc-edit { spacing: 8px; padding: 7px 10px 7px 14px; }
+.ctc-link { padding: 14px; }
+.ctc-link-inner { spacing: 12px; width: 322px; }
+.ctc-footer { spacing: 6px; }
+.ctc-battery { spacing: 8px; }
+.ctc-power { padding: 7px 4px; }
+.ctc-display-open { padding: 9px 14px; }
+.ctc-display-link { width: 334px; spacing: 10px; }
+.ctc-display-status { max-width: 112px; font-size: 0.93em; }
+.ctc-preset-name { max-width: 170px; }
+.ctc-display-open:hover, .ctc-display-open:focus, .ctc-choice:hover, .ctc-choice:focus {
+    background-color: rgba(128,138,155,0.26);
+}
+.ctc-displays { padding: 12px 14px; spacing: 12px; }
+.ctc-monitor { border-radius: 3px; background-color: rgba(128,138,155,0.48); }
+.ctc-main-monitor { background-color: #3369b8; color: white; }
+.ctc-display-row { spacing: 8px; }
+.ctc-display-index { width: 23px; text-align: center; padding: 3px 0; border-radius: 6px; }
+.ctc-display-info { spacing: 2px; }
+.ctc-display-info .ctc-detail { font-size: 0.87em; }
+.ctc-choice { border-radius: 8px; padding: 7px 10px; background-color: rgba(128,138,155,0.16); }
+.ctc-choice.ctc-active { background-color: #3369b8; }
+.ctc-layout-name { padding: 6px 9px; border-radius: 7px; background-color: rgba(128,138,155,0.18); }

@@ -27,12 +27,12 @@ def entries(src):
     for path in sorted(src.rglob("*")):
         if path.is_symlink():
             raise ValueError(f"Refusing to package a symlink: {path}")
-        if path.is_file() and path.suffix in {".js", ".json", ".py", ".png", ".css", ".txt", ".po", ".pot"}:
+        if path.is_file() and path.suffix in {".js", ".json", ".py", ".png", ".svg", ".css", ".txt", ".po", ".pot"}:
             yield path
 
 
 def install(tool):
-    src, _ = metadata(tool)
+    src, meta = metadata(tool)
     dest = SHARE / "cinnamon" / tool.parent.name / tool.name
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.is_symlink() or (dest.exists() and not owned(dest, tool)):
@@ -50,6 +50,15 @@ def install(tool):
             with tempfile.TemporaryDirectory(dir=locale_dir) as catalog_dir:
                 catalog = Path(catalog_dir) / mo.name
                 subprocess.run(["msgfmt", "--check", "-o", catalog, po], check=True)
+                # Cinnamon Settings needs the usual UUID catalog. A versioned copy
+                # lets the running applet bypass gettext's cache on hot reload.
+                if meta.get("versioned-locale"):
+                    version = meta["version"]
+                    if not version or Path(version).name != version or version == "..":
+                        raise ValueError(f"Invalid locale version: {version}")
+                    local = stage / "locale" / version / po.stem / "LC_MESSAGES" / mo.name
+                    local.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(catalog, local)
                 # Cinnamon may still have the old gettext catalog memory-mapped.
                 if mo.is_symlink():
                     raise ValueError(f"Unexpected catalog symlink: {mo}")
@@ -88,7 +97,9 @@ def package(tool):
     base = f"{name}-{meta['version']}"
     out = ROOT / "dist" / (base + ".zip")
     out.parent.mkdir(exist_ok=True)
-    previews = [tool / name for name in ("preview.svg", "preview.png", "preview-clock.png", "preview-center.png")
+    previews = [tool / name for name in ("preview.svg", "preview.png", "preview-clock.png",
+                                         "preview-center.png", "preview-displays.png", "preview-wifi.png",
+                                         "preview-wifi-details.png")
                 if (tool / name).is_file() and not (tool / name).is_symlink()]
     files = [ROOT / "LICENSE", ROOT / "scripts/tools.py", ROOT / "scripts/install.sh",
              ROOT / "scripts/uninstall.sh", tool / "info.json", tool / "README.md",

@@ -1,0 +1,367 @@
+# Simplified Chinese translations for Cinnamon Tools.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Last-Translator: haoenz\n"
+"Language-Team: Simplified Chinese\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Control Center"
+msgstr "控制中心"
+
+msgid "Arrange quick controls, sliders and a tray grid in one panel popup."
+msgstr "在面板弹窗中自由排列快捷开关、滑块和托盘网格。"
+
+msgid "Open or close Control Center"
+msgstr "打开或关闭控制中心"
+
+msgid "Wi-Fi signal display"
+msgstr "Wi-Fi 信号显示"
+
+msgid "Percentage (%)"
+msgstr "百分比（%）"
+
+msgid "Signal strength (dBm)"
+msgstr "信号强度（dBm）"
+
+msgid "Applies to the network list and details. An approximation sign (≈) marks estimates."
+msgstr "应用于无线网络列表和详情页。带 ≈ 的数值为估算值。"
+
+msgid "Collect unpinned XApp icons in the grid"
+msgstr "将未固定的 XApp 图标收进托盘网格"
+
+msgid "Keep the XApp Status Applet on this panel. Use the pin button in the tray editor to leave individual apps on the panel."
+msgstr "请保留本面板上的 XApp 状态小程序。可在托盘编辑页把常用应用固定到面板。"
+
+msgid "Hide duplicate sound, network and power buttons"
+msgstr "隐藏重复的声音、网络和电源按钮"
+
+msgid "Only hide built-in buttons on this panel while their controls are available. Panel edit mode restores them."
+msgstr "仅在对应控件可用时隐藏本面板的内置按钮。编辑面板时会暂时恢复。"
+
+msgid "Could not apply this change. Check System Settings."
+msgstr "更改失败，请检查系统设置。"
+
+msgid "Edit controls"
+msgstr "编辑模块"
+
+msgid "System tray"
+msgstr "系统托盘"
+
+msgid "Wi-Fi"
+msgstr "无线网络"
+
+msgid "Bluetooth"
+msgstr "蓝牙"
+
+msgid "Paired devices"
+msgstr "已配对设备"
+
+msgid "Reconnect to…"
+msgstr "重新连接到…"
+
+msgid "Turning on…"
+msgstr "正在开启…"
+
+msgid "Turning off…"
+msgstr "正在关闭…"
+
+msgid "Bluetooth is blocked. Check airplane mode and the wireless switch."
+msgstr "蓝牙仍被禁用，请检查飞行模式和无线开关。"
+
+msgid "Could not switch Bluetooth. Check Bluetooth settings."
+msgstr "无法切换蓝牙，请检查蓝牙设置。"
+
+msgid "Night Light"
+msgstr "夜灯"
+
+msgid "Power mode"
+msgstr "电源模式"
+
+msgid "Microphone"
+msgstr "麦克风"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "Brightness"
+msgstr "亮度"
+
+msgid "Power saver"
+msgstr "节能"
+
+msgid "Balanced"
+msgstr "平衡"
+
+msgid "Performance"
+msgstr "性能"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Available networks"
+msgstr "可用网络"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Scanning…"
+msgstr "正在扫描…"
+
+msgid "Network settings"
+msgstr "网络设置"
+
+msgid "Gateway"
+msgstr "网关"
+
+msgid "Link speed"
+msgstr "连接速率"
+
+msgid "Current link"
+msgstr "当前链路"
+
+msgid "Channel"
+msgstr "信道"
+
+msgid "Access point"
+msgstr "接入点"
+
+msgid "Connect automatically"
+msgstr "自动连接"
+
+msgid "Show password"
+msgstr "显示密码"
+
+msgid "Hide password"
+msgstr "隐藏密码"
+
+msgid "Loading…"
+msgstr "正在读取…"
+
+msgid "Password unavailable"
+msgstr "密码未保存或无权查看"
+
+msgid "Forget network"
+msgstr "忘记网络"
+
+msgid "Forget"
+msgstr "确认忘记"
+
+msgid "This disconnects and deletes the saved profile."
+msgstr "将断开连接并删除此网络的配置。"
+
+msgid "This deletes the saved profile."
+msgstr "将删除此网络的配置。"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
+msgid "Disconnected"
+msgstr "已断开连接"
+
+msgid "Network forgotten"
+msgstr "已忘记网络"
+
+msgid "Connection successful"
+msgstr "连接成功"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Network details"
+msgstr "网络详情"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Join hidden network"
+msgstr "连接隐藏网络"
+
+msgid "Could not change this network. Check Network settings."
+msgstr "操作失败，请检查网络设置。"
+
+msgid "Saved"
+msgstr "已保存"
+
+msgid "Secured"
+msgstr "已加密"
+
+msgid "Open"
+msgstr "开放网络"
+
+msgid "Sign-in required"
+msgstr "需要网页登录"
+
+msgid "Limited connectivity"
+msgstr "网络连接受限"
+
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgid "Authenticating…"
+msgstr "正在认证…"
+
+msgid "Authentication failed"
+msgstr "认证失败"
+
+msgid "Authentication incomplete"
+msgstr "认证未完成"
+
+msgid "Connection failed"
+msgstr "连接失败"
+
+msgid "Disconnecting…"
+msgstr "正在断开…"
+
+msgid "Wi-Fi blocked"
+msgstr "无线网络已被硬件禁用"
+
+msgid "Networking disabled"
+msgstr "网络已禁用"
+
+msgid "No other networks found"
+msgstr "未找到其他网络"
+
+msgid "Could not refresh. Try again shortly."
+msgstr "暂时无法刷新，请稍后再试。"
+
+msgid "Off"
+msgstr "已关闭"
+
+msgid "On"
+msgstr "已开启"
+
+msgid "Muted"
+msgstr "已静音"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "Mute or unmute"
+msgstr "静音或取消静音"
+
+msgid "Manage panel icons"
+msgstr "管理面板图标"
+
+msgid "No hidden icons"
+msgstr "没有收起的图标"
+
+msgid "Add XApp Status to this panel"
+msgstr "请在本面板上添加 XApp 状态小程序"
+
+msgid "Pin icons to keep them on the panel."
+msgstr "固定的图标会留在面板上。"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Unpin"
+msgstr "取消固定"
+
+msgid "Pin to panel"
+msgstr "固定到面板"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Application"
+msgstr "应用"
+
+msgid "System Settings"
+msgstr "系统设置"
+
+msgid "Charging"
+msgstr "充电中"
+
+msgid "Charged"
+msgstr "已充满"
+
+msgid "AC power"
+msgstr "外接电源"
+
+msgid "Lock"
+msgstr "锁屏"
+
+msgid "Power options"
+msgstr "电源选项"
+
+msgid "Sunset to sunrise"
+msgstr "日落到日出"
+
+msgid "Custom schedule"
+msgstr "自定义时间"
+
+msgid "Always on"
+msgstr "始终开启"
+
+msgid "Display layouts"
+msgstr "显示器布局"
+
+msgid "Extend"
+msgstr "扩展"
+
+msgid "Mirror"
+msgstr "镜像"
+
+msgid "Single display"
+msgstr "单屏"
+
+msgid "Display settings"
+msgstr "显示设置"
+
+msgid "Built-in display"
+msgstr "内置显示器"
+
+msgid "Primary"
+msgstr "主屏"
+
+msgid "Only this"
+msgstr "仅此屏"
+
+msgid "Saved layouts"
+msgstr "已存布局"
+
+msgid "Save current"
+msgstr "保存当前布局"
+
+msgid "Layout name"
+msgstr "布局名称"
+
+msgid "Layout"
+msgstr "布局"
+
+msgid "This name is already in use."
+msgstr "此名称已被使用，请换一个名称。"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Could not apply this layout. Check the connected displays."
+msgstr "无法应用该布局，请检查显示器连接。"
