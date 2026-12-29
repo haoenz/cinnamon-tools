@@ -24,3 +24,53 @@
              color: #f2f5fa; padding: 5px 10px; font-size: 0.9em; font-weight: bold; }
 .np-close:hover, .np-close:focus, .np-counter:hover, .np-counter:focus,
 .np-action:hover, .np-action:focus { background-color: rgba(255,255,255,0.22); }
+
+/* Only the built-in Notifications menu carries this class. */
+.menu.np-center {
+    background-color: rgba(22, 25, 31, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    box-shadow: 0 5px 14px 0 rgba(0, 0, 0, 0.26);
+    color: #f6f7fa;
+}
+.np-center .popup-menu-content { padding: 14px; }
+.np-center StScrollView.vfade { -st-vfade-offset: 24px; }
+.np-center StScrollBar { padding: 4px 2px; }
+.np-center StScrollBar StButton#vhandle { background-color: #6a7789; }
+.np-center StScrollBar StButton#vhandle:hover { background-color: #bbddff; }
+.np-toolbar { spacing: 10px; padding: 2px 5px 16px 5px; }
+.np-center-title { font-size: 1.2em; font-weight: bold; color: #fafbff; }
+.np-clear { font-size: 0.94em; color: #bbddff; border-radius: 10px; padding: 4px 6px; }
+.np-clear:hover, .np-clear:focus { background-color: rgba(104,169,247,0.18); }
+.np-empty { color: #a5b9d0; text-align: center; width: 422px; padding: 22px 0; }
+.np-history { spacing: 10px; }
+.np-history .notification-applet-padding { padding: 0; }
+.np-history #notification {
+    width: 388px;
+    background-color: rgba(38, 42, 50, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: none;
+    spacing-columns: 12px;
+    spacing-rows: 4px;
+    color: #f6f7fa;
+}
+.np-history .notification-applet-padding:hover #notification,
+.np-history .notification-applet-padding:focus #notification { background-color: #303640; }
+.np-time { font-size: 0.85em; color: #a5b9d0; }
+.np-history #notification-body .url-highlighter { font-size: 0.94em; color: #d8dce3; }
+.np-history #notification-actions { spacing: 7px; padding-top: 6px; }
+.np-history .notification-button, .np-history .notification-icon-button {
+    border: 0;
+    border-radius: 9px;
+    padding: 5px 10px;
+    color: #f2f5fa;
+    font-size: 0.9em;
+    font-weight: bold;
+    background-color: rgba(255,255,255,0.10);
+}
+.np-history .notification-button:hover, .np-history .notification-button:focus,
+.np-history .notification-icon-button:hover, .np-history .notification-icon-button:focus {
+    background-color: rgba(255,255,255,0.22);
+}

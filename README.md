@@ -8,7 +8,7 @@ Two panel applets and four extensions for the Cinnamon desktop. Each installs se
 | --- | --- | --- |
 | [Calendar Plus](applets/calendar-plus@haoenz/) | Show a two-line clock, lunar dates, solar terms, mainland holidays and system events. | Horizontal panel, Cinnamon 6.8. Calendar in Chinese, Beijing time. |
 | [System Monitor](applets/system-monitor@haoenz/) | Read CPU load, memory use, network rates, temperature and power in two panel rows. | Horizontal panel. Sensor support depends on the hardware. |
-| [Notification Plus](extensions/notification-plus@haoenz/) | Group banners by app, browse messages and use their original actions. | Cinnamon 6.8 |
+| [Notification Plus](extensions/notification-plus@haoenz/) | Group banners by app and give the built-in notification center matching cards. | Cinnamon 6.8 |
 | [Screen Seams](extensions/screen-seams@haoenz/) | Mark where the pointer can cross between displays. | Multiple displays |
 | [Vicinae Double Tap](extensions/vicinae-double-tap@haoenz/) | Tap the same Ctrl key twice to toggle Vicinae. | Wayland and Vicinae |
 | [WeChat Work Icons](extensions/wechat-work-tray@haoenz/) | Show blue tray and taskbar icons for the work account. | A distinct work identifier and the XApp Status Applet or a built-in window list |

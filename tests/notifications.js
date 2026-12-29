@@ -61,6 +61,7 @@ class Card {
         active++;
     }
     draw(width) { this.actor.width = width; }
+    setBlur(enabled) { this.blur = enabled; }
     place() {}
     leave(fn) { this.end = timer(160, fn); }
     destroy() { jobs.delete(this.end); active--; }
@@ -79,9 +80,19 @@ const tray = {settings, _notificationQueue: [], _notificationsEnabled: true, _is
     emit(name, n) { if (name === 'notify-applet-update') saved.push(n); }};
 const Tray = {extensionsHandlingNotifications: 1, Urgency: {HIGH: 2, CRITICAL: 3},
     NOTIFICATION_CRITICAL_TIMEOUT_WITH_APPLET: 10, NotificationDestroyedReason: {DISMISSED: 2, EXPIRED: 1}};
+class ExtensionSettings extends Signals {
+    getValue(key) { return this[key] ?? true; }
+    toggle(key) { this[key] = !this.getValue(key); this.emit('settings-changed'); }
+    finalize() { this.callbacks.clear(); }
+}
+class Centers {
+    setBlur(enabled) { this.blur = enabled; }
+    stop() { this.stopped = true; }
+}
 const api = new Function('imports', 'global', code + '\nreturn {enable, disable};')({
-    gi: {GLib: clock}, ui: {messageTray: Tray, main: {messageTray: tray, layoutManager, soundManager: {play() {}}},
-        extension: {getCurrentExtension: () => ({imports: {groups: Groups, card: {Card}}})}},
+    gi: {GLib: clock}, ui: {settings: {ExtensionSettings}, messageTray: Tray,
+        main: {messageTray: tray, layoutManager, soundManager: {play() {}}},
+        extension: {getCurrentExtension: () => ({imports: {groups: Groups, card: {Card}, center: {Centers}}})}},
 }, {ui_scale: 1, logError(error) { throw error; }});
 function send(n) {
     tray._notificationQueue.push(n);
@@ -93,7 +104,8 @@ function post(title, urgent = false) {
     return send(Object.assign(new Signals(), {source: {title}, urgency: urgent ? 3 : 1, silent: !urgent,
         destroy() { this._destroyed = true; this.emit('destroy'); }}));
 }
-const stack = api.enable();
+const extension = api.enable();
+const stack = extension.banners;
 const first = post('Chat'), other = post('Mail'), third = post('Music'), fourth = post('Calendar');
 const latest = post('Chat');
 const chat = stack.find(first);
@@ -172,7 +184,23 @@ settings.emit('changed', 'display-notifications');
 advance(200);
 check(!active && !tray._notificationQueue.length && !stack.handlers.size, 'Disabling notifications drains waiting items');
 enabled = true;
-post('Last');
+const last = post('Last');
+const prefs = extension.preferences, centers = extension.centers;
+prefs.toggle('blur');
+check(!stack.blur && !stack.find(last).card.blur && !centers.blur,
+    'Changing blur updates a visible banner and the center together');
+prefs.toggle('center');
+check(centers.stopped && !extension.centers && stack.find(last) && tray._showNotification === stack.hook,
+    'The native center can coexist with enhanced banners');
+prefs.toggle('center');
+prefs.toggle('banners');
+check(saved.includes(last) && !active && !extension.banners && tray._showNotification === original &&
+    extension.centers && !extension.centers.blur, 'Restore native banners without losing messages or disabling center styling');
+prefs.toggle('banners');
+post('Reenabled');
+check(active === 1 && settings.callbacks.size === 1 && layoutManager.callbacks.size === 1,
+    'Re-enabling banners installs a single hook');
 api.disable();
-check(!active && !jobs.size && !stack.handlers.size && !settings.callbacks.size &&
+check(!active && !jobs.size && !extension.banners.handlers.size && !settings.callbacks.size &&
+    extension.centers.stopped && !prefs.callbacks.size &&
     !layoutManager.callbacks.size && tray._showNotification === original, 'Disable restores the tray and releases actors, handlers and timers');

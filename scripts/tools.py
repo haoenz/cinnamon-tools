@@ -88,7 +88,7 @@ def package(tool):
     base = f"{name}-{meta['version']}"
     out = ROOT / "dist" / (base + ".zip")
     out.parent.mkdir(exist_ok=True)
-    previews = [tool / name for name in ("preview.svg", "preview.png", "preview-clock.png")
+    previews = [tool / name for name in ("preview.svg", "preview.png", "preview-clock.png", "preview-center.png")
                 if (tool / name).is_file() and not (tool / name).is_symlink()]
     files = [ROOT / "LICENSE", ROOT / "scripts/tools.py", ROOT / "scripts/install.sh",
              ROOT / "scripts/uninstall.sh", tool / "info.json", tool / "README.md",

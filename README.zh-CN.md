@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [日历增强](applets/calendar-plus@haoenz/README.zh-CN.md) | 双行时钟、农历、节气、中国大陆放假调休和系统日程 | 横向面板，Cinnamon 6.8，中文日历，北京时间 |
 | [系统监视](applets/system-monitor@haoenz/README.zh-CN.md) | 在面板上分两行显示 CPU、内存、网速、温度和功率 | 横向面板，传感器读数取决于硬件 |
-| [通知增强](extensions/notification-plus@haoenz/README.zh-CN.md) | 按应用分组显示通知，可切换消息并使用原有操作按钮 | Cinnamon 6.8 |
+| [通知增强](extensions/notification-plus@haoenz/README.zh-CN.md) | 按应用分组显示弹窗，让系统通知中心使用同款卡片 | Cinnamon 6.8 |
 | [跨屏边界指示](extensions/screen-seams@haoenz/README.zh-CN.md) | 标出鼠标能从哪里移动到另一块屏幕 | 多显示器 |
 | [双击 Ctrl 打开 Vicinae](extensions/vicinae-double-tap@haoenz/README.zh-CN.md) | 连按两次同侧 Ctrl 键，显示或隐藏启动器 | Wayland 会话和 Vicinae |
 | [微信工作号图标](extensions/wechat-work-tray@haoenz/README.zh-CN.md) | 将工作号的托盘和任务栏图标显示为蓝色 | 独立的工作号标识，XApp 状态小程序或内置窗口列表 |

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Notification Plus 0.1.2\n"
-"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Project-Id-Version: Notification Plus 0.2.0\n"
+"PO-Revision-Date: 2026-12-29 00:00+0800\n"
 "Last-Translator: haoenz\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_CN\n"
@@ -15,8 +15,8 @@ msgstr ""
 msgid "Notification Plus"
 msgstr "通知增强"
 
-msgid "Group Cinnamon notification banners by app in a compact stack of cards."
-msgstr "按应用分组，以紧凑的卡片显示 Cinnamon 通知。"
+msgid "Group notification banners by app and give the built-in notification center matching cards."
+msgstr "按应用分组显示通知弹窗，并为系统通知中心提供一致的卡片样式。"
 
 msgid "Dismiss notification"
 msgstr "关闭这条通知"
@@ -26,3 +26,30 @@ msgstr "查看此应用的下一条通知"
 
 msgid "Notification"
 msgstr "通知"
+
+msgid "Enhance notification banners"
+msgstr "增强通知弹窗"
+
+msgid "Enhance the notification center"
+msgstr "增强通知中心"
+
+msgid "Style the built-in Notifications applet. Turn off to restore its original layout and keep your history."
+msgstr "调整系统通知小程序的样式。关闭后恢复原有布局，保留通知历史。"
+
+msgid "Blur the background"
+msgstr "背景模糊"
+
+msgid "Blur the area behind enhanced banners and the notification center when supported."
+msgstr "在图形后端支持时，模糊增强弹窗和通知中心背后的区域。"
+
+msgid "Notification center"
+msgstr "通知中心"
+
+msgid "Clear all"
+msgstr "全部清除"
+
+msgid "Notification settings"
+msgstr "通知设置"
+
+msgid "No notifications"
+msgstr "暂无通知"

@@ -2,7 +2,7 @@
 
 [English](README.md) · [下载](https://github.com/haoenz/cinnamon-tools/releases) · [GPL-3.0-or-later](../../LICENSE)
 
-将 Cinnamon 的通知弹窗按应用分组。短标题和应用名并排显示，长标题单独占一行。无需安装或配置 Blur Cinnamon。
+将 Cinnamon 的通知弹窗按应用分组，让系统通知中心使用同款卡片。短标题和应用名并排显示，长标题单独占一行。无需安装或配置 Blur Cinnamon。
 
 ![日历、文件和消息三张通知卡片，使用示例数据实机截图](preview.png)
 
@@ -14,6 +14,18 @@
 - 在 **系统设置 → 通知** 中选择显示器、弹出位置、显示时长和全屏行为。点击 **预览通知** 可查看效果。
 - 各屏幕使用相同的毛玻璃效果，只模糊卡片背后的区域。切换窗口时，如果背景只刷新了一部分，卡片会沿用上一帧完整的背景并请求一次重绘。图形后端不支持模糊时，卡片仍以深色半透明背景显示。
 
+## 通知中心
+
+![系统通知小程序中的示例消息、时间和日历操作按钮](preview-center.png)
+
+点击面板上的系统**通知**小程序即可查看历史记录。每条通知单独保留，正文链接、图片和操作按钮仍可使用。顶部显示通知数量、**全部清除**和通知设置按钮。通知排序、快捷键和历史记录仍由原小程序管理。未添加该小程序时，弹窗可以独立使用。
+
+在 **系统设置 → 扩展** 中找到**通知增强**，点击设置按钮。三个开关默认均开启。
+
+- **增强通知弹窗**控制按应用分组的弹窗。
+- **增强通知中心**控制通知小程序的布局。关闭后恢复原菜单，保留已有通知。
+- **背景模糊**同时作用于增强后的弹窗和通知中心。通知中心只模糊最外层菜单，关闭菜单时释放背景纹理。
+
 ## 安装与卸载
 
 从下载的 `notification-plus` 压缩包解压目录或仓库根目录，以普通用户身份运行以下命令。需要 Python 3 和 GNU gettext 提供的 `msgfmt`。
@@ -22,10 +34,10 @@
 sh scripts/install.sh notification-plus
 ```
 
-打开 **系统设置 → 扩展**，启用 **通知增强**。停用扩展即可恢复原生弹窗。如需卸载，停用后运行以下命令。
+打开 **系统设置 → 扩展**，启用 **通知增强**。停用扩展即可恢复原生弹窗和通知中心。如需卸载，停用后运行以下命令。
 
 ```sh
 sh scripts/uninstall.sh notification-plus
 ```
 
-适用于 Cinnamon 6.8，已在 Linux Mint 27、Cinnamon 6.8.7 的 Wayland 会话下验证。扩展用到了 Cinnamon 内部的 `MessageTray._showNotification` 接口，升级 Cinnamon 后需重新验证。
+适用于 Cinnamon 6.8，已在 Linux Mint 27、Cinnamon 6.8.7 的 Wayland 会话下验证。扩展用到了 Cinnamon 内部的 `MessageTray._showNotification` 接口和 `notifications@cinnamon.org` 的菜单布局，升级 Cinnamon 后需重新验证。

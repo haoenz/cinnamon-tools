@@ -58,7 +58,7 @@ var Card = class Card {
         this.actor = new St.Button({style_class: 'np-card np-glass', track_hover: true,
             can_focus: true, x_fill: true, y_fill: true, opacity: 0,
             accessible_role: Atk.Role.NOTIFICATION});
-        Backdrop.attach(this.actor);
+        this.setBlur(owner.blur);
         this.actor.connect('clicked', () => {
             const n = group.current;
             if (n && !n._destroyed) n.actor.emit('clicked', 1);
@@ -69,6 +69,14 @@ var Card = class Card {
             else owner.resume(group);
         });
         Main.layoutManager.addChrome(this.actor, {visibleInFullscreen: fullscreen});
+    }
+
+    setBlur(enabled) {
+        if (this.blur === enabled) return;
+        this.blur = enabled;
+        this.detach?.();
+        this.detach = enabled ? Backdrop.attach(this.actor) : null;
+        this.actor.queue_redraw();
     }
 
     syncClose() {

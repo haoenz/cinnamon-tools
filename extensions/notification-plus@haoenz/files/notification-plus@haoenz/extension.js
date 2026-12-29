@@ -5,6 +5,7 @@ const Tray = imports.ui.messageTray;
 const Me = imports.ui.extension.getCurrentExtension();
 const Groups = Me.imports.groups;
 const {Card} = Me.imports.card;
+const {Centers} = Me.imports.center;
 const LIMIT = 3;
 let instance = null;
 
@@ -14,8 +15,8 @@ function init(meta) {
 
 function enable() {
     if (!instance) {
-        instance = new Banners(Main.messageTray);
-        try { instance.start(); }
+        instance = new NotificationPlus();
+        try { instance.sync(); }
         catch (error) { disable(); throw error; }
     }
     return instance;
@@ -25,6 +26,42 @@ function disable() {
     const active = instance;
     instance = null;
     active?.stop();
+}
+
+class NotificationPlus {
+    constructor() {
+        this.preferences = new imports.ui.settings.ExtensionSettings({}, Me.uuid);
+        this.preferences.connect('settings-changed', () => this.sync());
+    }
+
+    sync() {
+        const blur = this.preferences.getValue('blur');
+        if (this.preferences.getValue('banners')) {
+            if (!this.banners) {
+                this.banners = new Banners(Main.messageTray);
+                this.banners.start();
+            }
+            this.banners.blur = blur;
+            for (const g of this.banners.groups) g.card.setBlur(blur);
+        } else {
+            this.banners?.stop();
+            this.banners = null;
+        }
+
+        if (this.preferences.getValue('center')) {
+            if (!this.centers) this.centers = new Centers();
+            this.centers.setBlur(blur);
+        } else {
+            this.centers?.stop();
+            this.centers = null;
+        }
+    }
+
+    stop() {
+        this.preferences.finalize();
+        this.centers?.stop();
+        this.banners?.stop();
+    }
 }
 
 function critical(n) {

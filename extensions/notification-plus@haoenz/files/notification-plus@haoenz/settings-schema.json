@@ -1,0 +1,19 @@
+{
+    "banners": {
+        "type": "switch",
+        "default": true,
+        "description": "Enhance notification banners"
+    },
+    "center": {
+        "type": "switch",
+        "default": true,
+        "description": "Enhance the notification center",
+        "tooltip": "Style the built-in Notifications applet. Turn off to restore its original layout and keep your history."
+    },
+    "blur": {
+        "type": "switch",
+        "default": true,
+        "description": "Blur the background",
+        "tooltip": "Blur the area behind enhanced banners and the notification center when supported."
+    }
+}

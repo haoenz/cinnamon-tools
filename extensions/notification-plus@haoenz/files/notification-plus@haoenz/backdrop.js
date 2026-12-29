@@ -78,11 +78,13 @@ function attach(actor) {
     if (!Cinnamon.GLSLEffect?.prototype.get_pipeline || !Cogl.blit_framebuffer) return;
     let buffer, pending = 0;
     let needsRedraw = false;
-    actor.connect('destroy', () => {
+    function release() {
         if (pending) GLib.source_remove(pending);
+        pending = 0;
         buffer = null;
-    });
-    const id = actor.connect('paint', (a, context) => {
+    }
+    const destroy = actor.connect('destroy', release);
+    let id = actor.connect('paint', (a, context) => {
         // During fades the card may be redirected to its own offscreen layer.
         if (a.opacity !== 255 || a.is_in_clone_paint()) return;
         try {
@@ -121,7 +123,15 @@ function attach(actor) {
             // Keep the normal translucent St background on unsupported drivers.
             needsRedraw = false;
             a.disconnect(id);
+            id = 0;
+            release();
             global.logError(error);
         }
     });
+    // A menu survives both closing it and disabling the extension.
+    return () => {
+        actor.disconnect(destroy);
+        if (id) actor.disconnect(id);
+        release();
+    };
 }

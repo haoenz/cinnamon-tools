@@ -78,7 +78,13 @@ check(draws === 5 && pending.size === 1, 'Never replay a previous location after
 signals.get('destroy')();
 check(!pending.size, 'Destroy cancels a pending background refresh');
 signals.clear();
-attach(actor);
+const detach = attach(actor);
+paint({...strip, x: actor.x});
+detach();
+check(!signals.size && !pending.size, 'Closing a menu releases its paint handler and pending refresh');
+const failed = attach(actor);
 supported = false;
 paint({...box, x: actor.x});
 check(errors.length === 1 && !signals.has('paint') && draws === 5, 'A graphics error leaves the CSS card usable');
+failed();
+check(!signals.size, 'Detaching after graphics fallback is safe');
