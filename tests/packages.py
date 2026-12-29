@@ -77,15 +77,20 @@ for tool in tools:
         translated = gettext.translation(uuid, data / "locale", languages=["zh_CN"])
         for text in labels:
             assert translated.gettext(text) != text, text
-        if slug == "control-center":
+        if slug in ("control-center", "notification-plus"):
             folder = installed / "locale" / meta["version"]
             locale = folder / (folder / "current").read_text()
             bundled = locale / "zh_CN/LC_MESSAGES" / catalog.name
             assert bundled.read_bytes() == catalog.read_bytes()
             zh = gettext.translation(uuid, locale, languages=["zh_CN"])
             en = gettext.translation(uuid, locale, languages=["en_US"], fallback=True)
-            for text in ["Display layouts", "Wi-Fi signal display", "Reconnect to…", "Forget network",
-                         "Battery health", "Playback position", "Networking", "Mobile broadband"]:
+            strings = {
+                "control-center": ["Display layouts", "Wi-Fi signal display", "Reconnect to…", "Forget network",
+                                   "Battery health", "Playback position", "Networking", "Mobile broadband"],
+                "notification-plus": ["Clear group", "Expand conversation", "Collapse conversation",
+                                      "Show new notifications", "%d new"],
+            }
+            for text in strings[slug]:
                 assert zh.gettext(text) != text and en.gettext(text) == text, text
             # A translation edit must take effect on hot reload without a version bump.
             po = base / src.relative_to(root) / "po/zh_CN.po"

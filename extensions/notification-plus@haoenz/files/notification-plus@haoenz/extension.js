@@ -10,7 +10,14 @@ const LIMIT = 3;
 let instance = null;
 
 function init(meta) {
-    imports.gettext.bindtextdomain(meta.uuid, GLib.get_home_dir() + '/.local/share/locale');
+    // Use the installer’s catalog revision to avoid stale translations on reload.
+    const folder = GLib.build_filenamev([meta.path, 'locale', meta.version]);
+    const current = folder + '/current';
+    const revision = GLib.file_test(current, GLib.FileTest.IS_REGULAR) &&
+        imports.byteArray.toString(GLib.file_get_contents(current)[1]);
+    const locale = revision && /^[0-9a-f]{16}$/.test(revision) ? folder + '/' + revision
+        : GLib.get_home_dir() + '/.local/share/locale';
+    imports.gettext.bindtextdomain(meta.uuid, locale);
 }
 
 function enable() {
@@ -49,12 +56,17 @@ class NotificationPlus {
         }
 
         if (this.preferences.getValue('center')) {
-            if (!this.centers) this.centers = new Centers();
+            if (!this.centers) this.centers = new Centers(() => this.syncCenter());
             this.centers.setBlur(blur);
         } else {
             this.centers?.stop();
             this.centers = null;
         }
+        this.syncCenter();
+    }
+
+    syncCenter() {
+        this.banners?.setCenter(this.centers?.active);
     }
 
     stop() {
@@ -129,6 +141,32 @@ class Banners {
         });
     }
 
+    toHistory(n) {
+        // Never swallow a transient that the applet would discard.
+        return this.center && !critical(n) && !(n.isTransient && this.center.ignoreTransientNotifications);
+    }
+
+    setCenter(applet) {
+        if (this.center === applet) return;
+        this.center = applet;
+        if (!applet) return;
+        for (const card of this.leaving) card.destroy();
+        this.leaving.clear();
+        for (const g of [...this.groups]) {
+            const items = g.items.filter(n => this.toHistory(n));
+            if (items.length === g.items.length) {
+                this.finish(g, false);
+            } else if (items.length) {
+                // Critical and ordinary messages can share the same card.
+                for (const n of items) this.detach(n);
+                this.refresh(g);
+                for (const n of items) this.history(n);
+            }
+        }
+        // Drain overflow before the first layout, even if there were no cards.
+        this.tray._updateState();
+    }
+
     drain() {
         if (this.draining || this.stopped) return;
         this.draining = true;
@@ -140,7 +178,8 @@ class Banners {
                 if (full) {
                     // Leave overflow in Cinnamon's queue, but merge new arrivals
                     // with visible groups even if another app is waiting.
-                    index = queue.findIndex(n => (!this.tray._busy || critical(n)) && this.find(n));
+                    index = queue.findIndex(n => (!this.tray._busy || critical(n)) &&
+                        (this.toHistory(n) || this.find(n)));
                     if (index < 0 && critical(queue[0]) && Tray.extensionsHandlingNotifications > 0) {
                         const old = this.groups.find(g => !g.items.some(critical) && !g.card.actor.hover);
                         if (old) { this.finish(old, false); continue; }
@@ -177,6 +216,13 @@ class Banners {
     }
 
     present(n) {
+        if (this.toHistory(n)) {
+            const handler = this.handlers.get(n);
+            if (handler) this.removed(handler.g, n);
+            this.history(n);
+            this.playSound(n);
+            return;
+        }
         let g = this.find(n);
         if (!g) {
             g = new Groups.Group(Groups.sourceKey(n.source));
@@ -197,6 +243,10 @@ class Banners {
         g.add(n, g.card.actor.hover || (g.current && critical(g.current) && !critical(n)));
         if (critical(n) && !g.card.actor.hover) g.current = n;
         this.refresh(g);
+        this.playSound(n);
+    }
+
+    playSound(n) {
         if (!n.silent || n.urgency >= Tray.Urgency.HIGH) Main.soundManager.play('notification');
     }
 

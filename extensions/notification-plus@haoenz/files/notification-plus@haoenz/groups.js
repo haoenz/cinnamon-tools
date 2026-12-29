@@ -7,6 +7,41 @@ function sourceKey(source) {
     return name ? 'name:' + name : source;
 }
 
+// WeChat's desktop notification supplies a display name, not a conversation
+// ID. Keep the original title intact, including punctuation and internal spaces.
+const WECHAT = /^(?:(?:com\.tencent\.)?(?:wechat|weixin)|wechat-work|微信)(?:\.desktop)?$/i;
+const PRIVATE = /^(?:(?:你)?收到(?:了)?一条新?消息|(?:收到)?新消息|you (?:have )?received a (?:new )?message|you have a new message|new message)[。.!！]?$/i;
+
+function conversationKey(source, title) {
+    const app = source.desktopEntryHint || source.app?.get_id() || source.title;
+    const name = (title || '').trim();
+    if (!WECHAT.test(app) || !name || WECHAT.test(name) || PRIVATE.test(name)) return null;
+    return name;
+}
+
+// Only WeChat is grouped. Keep its conversations together at the newest
+// WeChat entry, leaving the other apps in the applet's preferred order.
+function history(entries, newestFirst) {
+    const chats = new Map(), others = [], messages = [];
+    for (const entry of entries) {
+        const n = entry.notification;
+        const key = conversationKey(n.source, n._titleLabel.clutter_text.text);
+        if (key === null) others.push({key, items: [entry]});
+        else messages.push({key, entry, index: others.length, time: n._timestamp.getTime()});
+    }
+    if (newestFirst) others.reverse();
+    if (!messages.length) return others;
+    // Native history is oldest first. Break timestamp ties by arrival order.
+    messages.reverse().sort((a, b) => b.time - a.time);
+    for (const {key, entry} of messages) {
+        if (!chats.has(key)) chats.set(key, {key, items: []});
+        chats.get(key).items.push(entry);
+    }
+    const index = messages[0].index;
+    others.splice(newestFirst ? others.length - index : index, 0, ...chats.values());
+    return others;
+}
+
 function heading(app, title, hasBody) {
     app = (app || '').replace(/\s+/g, ' ').trim();
     title = (title || '').replace(/\s+/g, ' ').trim();

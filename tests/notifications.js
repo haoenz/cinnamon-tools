@@ -17,6 +17,23 @@ check(Groups.sourceKey({app: {get_id: () => 'org.test.Editor.desktop'}}) ===
     Groups.sourceKey({desktopEntryHint: 'org.test.Editor'}) &&
     Groups.sourceKey({title: 'Chat'}) !== Groups.sourceKey({title: 'Calendar'}), 'Group by application with a title fallback');
 
+const wechat = {title: 'WeChat', desktopEntryHint: 'wechat'};
+check([wechat, {app: {get_id: () => 'com.tencent.WeChat.desktop'}}, {title: '微信'},
+    {desktopEntryHint: 'wechat-work.desktop'}].every(s => Groups.conversationKey(s, ' 甲：A  B ') === '甲：A  B') &&
+    Groups.conversationKey({title: 'WeChat', desktopEntryHint: 'org.test.Mail'}, '甲') === null,
+    'Match WeChat sources and preserve punctuation and spaces in conversation titles');
+check(['', '  ', 'WeChat', '微信', '你收到了一条消息', '你收到了一条新消息。', 'You have a new message.']
+    .every(title => Groups.conversationKey(wechat, title) === null), 'Keep generic and private notifications separate');
+function message(title, time) {
+    return {notification: {source: wechat, _titleLabel: {clutter_text: {text: title}}, _timestamp: new Date(time)}};
+}
+const earlier = message('甲', 1), newer = message('甲', 3), tied = message('乙', 3);
+const hidden = message('微信', 4);
+const chats = Groups.history([newer, earlier, tied, hidden, message('微信', 5)], false);
+check(chats.length === 4 && chats[0].items[0] === tied && chats[1].items[0] === newer &&
+    chats[1].items[1] === earlier && chats[2].items[0] === hidden,
+    'Use notification timestamps, then arrival order, without merging private notifications');
+
 const bounds = {x: -1440, y: 35, width: 1440, height: 865};
 const sizes = [[380, 80], [380, 100], [380, 135]];
 const top = Groups.positions(bounds, sizes, false, 1);
@@ -80,18 +97,21 @@ const tray = {settings, _notificationQueue: [], _notificationsEnabled: true, _is
     emit(name, n) { if (name === 'notify-applet-update') saved.push(n); }};
 const Tray = {extensionsHandlingNotifications: 1, Urgency: {HIGH: 2, CRITICAL: 3},
     NOTIFICATION_CRITICAL_TIMEOUT_WITH_APPLET: 10, NotificationDestroyedReason: {DISMISSED: 2, EXPIRED: 1}};
+let sounds = 0;
 class ExtensionSettings extends Signals {
     getValue(key) { return this[key] ?? true; }
     toggle(key) { this[key] = !this.getValue(key); this.emit('settings-changed'); }
     finalize() { this.callbacks.clear(); }
 }
 class Centers {
+    constructor(changed) { this.changed = changed; }
+    show(active) { this.active = active; this.changed(); }
     setBlur(enabled) { this.blur = enabled; }
     stop() { this.stopped = true; }
 }
 const api = new Function('imports', 'global', code + '\nreturn {enable, disable};')({
     gi: {GLib: clock}, ui: {settings: {ExtensionSettings}, messageTray: Tray,
-        main: {messageTray: tray, layoutManager, soundManager: {play() {}}},
+        main: {messageTray: tray, layoutManager, soundManager: {play() { sounds++; }}},
         extension: {getCurrentExtension: () => ({imports: {groups: Groups, card: {Card}, center: {Centers}}})}},
 }, {ui_scale: 1, logError(error) { throw error; }});
 function send(n) {
@@ -106,6 +126,28 @@ function post(title, urgent = false) {
 }
 const extension = api.enable();
 const stack = extension.banners;
+const center = {ignoreTransientNotifications: true};
+const existing = [post('Chat'), post('Chat'), post('Tasks'), post('Mail'), post('Waiting')];
+extension.centers.show(center);
+check(!active && !stack.groups.length && !tray._notificationQueue.length && !stack.handlers.size &&
+    existing.every(n => saved.filter(s => s === n).length === 1),
+    'Opening the center transfers visible and overflow banners exactly once');
+const silent = post('Silent');
+const audible = send(Object.assign(new Signals(), {source: {title: 'Sound'}, urgency: 1, silent: false}));
+check(!active && saved.includes(silent) && saved.includes(audible) && sounds === 1,
+    'New arrivals go straight to history with the original sound policy');
+const transient = send(Object.assign(new Signals(), {source: {title: 'Transient'}, urgency: 1, isTransient: true}));
+const warning = post('Warning', true);
+check(active === 2 && stack.find(transient) && stack.find(warning), 'Never lose ignored transients or suppress critical warnings');
+extension.centers.show(null);
+const regular = post('Warning');
+extension.centers.show(center);
+check(stack.find(warning)?.items.length === 1 && saved.includes(regular) && !saved.includes(warning),
+    'Opening the center splits a mixed card without dismissing its critical item');
+extension.centers.show(null);
+advance(10500);
+check(!active && !stack.handlers.size && !tray._notificationQueue.length && saved.filter(n => n === audible).length === 1,
+    'Closing never replays ordinary notifications as banners');
 const first = post('Chat'), other = post('Mail'), third = post('Music'), fourth = post('Calendar');
 const latest = post('Chat');
 const chat = stack.find(first);

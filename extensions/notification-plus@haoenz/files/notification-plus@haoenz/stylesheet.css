@@ -39,12 +39,18 @@
 .np-center StScrollBar StButton#vhandle { background-color: #6a7789; }
 .np-center StScrollBar StButton#vhandle:hover { background-color: #bbddff; }
 .np-toolbar { spacing: 10px; padding: 2px 5px 16px 5px; }
+.np-toolbar .np-updates { padding: 3px 9px; background-color: rgba(77,152,246,0.25); color: #cfe6ff; }
+.np-toolbar .np-updates:hover, .np-toolbar .np-updates:focus { background-color: rgba(77,152,246,0.42); }
 .np-center-title { font-size: 1.2em; font-weight: bold; color: #fafbff; }
 .np-clear { font-size: 0.94em; color: #bbddff; border-radius: 10px; padding: 4px 6px; }
 .np-clear:hover, .np-clear:focus { background-color: rgba(104,169,247,0.18); }
 .np-empty { color: #a5b9d0; text-align: center; width: 422px; padding: 22px 0; }
-.np-history { spacing: 10px; }
-.np-history .notification-applet-padding { padding: 0; }
+.np-history { spacing: 0; }
+.np-history .notification-applet-padding { padding: 10px 0 0 0; }
+.np-history .notification-applet-padding:first-child,
+.np-history .np-middle, .np-history .np-last { padding: 0; }
+.np-disclosure { spacing: 4px; }
+.np-history .np-counter { padding: 3px 7px; }
 .np-history #notification {
     width: 388px;
     background-color: rgba(38, 42, 50, 0.84);
@@ -58,6 +64,14 @@
 }
 .np-history .notification-applet-padding:hover #notification,
 .np-history .notification-applet-padding:focus #notification { background-color: #303640; }
+.np-history .np-first #notification { border-radius: 16px 16px 0 0; padding-bottom: 12px; }
+.np-history .np-middle #notification, .np-history .np-last #notification {
+    border-top-width: 0;
+    border-radius: 0;
+    padding: 12px 16px;
+}
+.np-history .np-last #notification { border-radius: 0 0 16px 16px; }
+.np-history .np-middle .np-time, .np-history .np-last .np-time { min-width: 40px; }
 .np-time { font-size: 0.85em; color: #a5b9d0; }
 .np-history #notification-body .url-highlighter { font-size: 0.94em; color: #d8dce3; }
 .np-history #notification-actions { spacing: 7px; padding-top: 6px; }

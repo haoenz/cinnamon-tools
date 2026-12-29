@@ -16,9 +16,17 @@ Group Cinnamon banners by app and use matching cards in the built-in notificatio
 
 ## Notification center
 
-![The Notifications applet showing sample messages, timestamps and calendar actions](preview-center.png)
+![The Notifications applet showing a new notification count, an expanded WeChat group, a collapsed chat and calendar actions with sample data](preview-center.png)
 
-Open the built-in **Notifications** applet on the panel. It keeps a separate entry for each message, including the original links, images and actions. The header shows the count, **Clear all** and the notification settings button. The applet still controls ordering, shortcuts and history. If the applet is absent, banners work on their own.
+Open the built-in **Notifications** applet on the panel. The header counts all notifications, including collapsed messages, and provides **Clear all** and notification settings. Each message retains its original links, images and actions. The applet still controls shortcuts and history. Banners work without the applet.
+
+With both enhancements enabled, opening the center moves ordinary banners into history. New notifications go straight to the center with the usual sound settings. Critical alerts and transient notifications excluded from history still appear as banners.
+
+An empty list or a list at the top updates live. When you scroll down, hover over an item or expand a conversation, new arrivals update the header count without moving the list. Click **↑ 3 new** to show them and jump to the latest arrival. Closing the center also merges them without replaying banners. **Clear all** includes pending items.
+
+WeChat conversations appear together, most recent first. Each conversation initially shows its latest message. Click the count and arrow to reveal earlier messages or fold them away. **×** dismisses one notification. **Clear group** appears when expanded and dismisses all notifications in that conversation. Other apps retain their relative order.
+
+Grouping uses the WeChat notification title. Identical contact or group names can be combined, including across accounts. Empty titles and recognized privacy placeholders stay separate. The extension does not read the chat database or parse message bodies to identify conversations.
 
 Open **System Settings → Extensions → Notification Plus** and click the settings button. All three switches are on by default.
 

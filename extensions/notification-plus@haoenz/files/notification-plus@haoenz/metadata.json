@@ -4,6 +4,7 @@
     "description": "Group notification banners by app and give the built-in notification center matching cards.",
     "icon": "preferences-desktop-notification",
     "cinnamon-version": ["6.8"],
+    "versioned-locale": true,
     "url": "https://github.com/haoenz/cinnamon-tools/tree/master/extensions/notification-plus@haoenz",
-    "version": "0.2.0"
+    "version": "0.3.0"
 }
