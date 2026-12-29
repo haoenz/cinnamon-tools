@@ -156,6 +156,13 @@ advance(200);
 Tray.extensionsHandlingNotifications = 1;
 const resident = post('Resident');
 resident.resident = true;
+const companion = post('Resident');
+const residentCard = stack.find(resident).card;
+// Focusing an app clears its non-resident notifications in Cinnamon.
+companion.destroy();
+check(stack.find(resident).current === resident && stack.find(resident).card === residentCard &&
+    stack.find(resident).counter === '1/1' && !stack.leaving.size,
+    'Clearing non-resident messages keeps the surviving card on screen');
 resident.emit('done-displaying');
 check(saved.includes(resident) && !resident._destroyed, 'Resident actions preserve history');
 advance(200);

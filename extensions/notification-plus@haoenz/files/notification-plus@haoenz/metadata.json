@@ -1,9 +1,9 @@
 {
     "uuid": "notification-plus@haoenz",
     "name": "Notification Plus",
-    "description": "Group Cinnamon notification banners by app in a compact stack of frosted cards.",
+    "description": "Group Cinnamon notification banners by app in a compact stack of cards.",
     "icon": "preferences-desktop-notification",
     "cinnamon-version": ["6.8"],
     "url": "https://github.com/haoenz/cinnamon-tools/tree/master/extensions/notification-plus@haoenz",
-    "version": "0.1.0"
+    "version": "0.1.2"
 }

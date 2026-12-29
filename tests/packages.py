@@ -65,8 +65,11 @@ for tool in tools:
         prefs.parent.mkdir(parents=True)
         prefs.write_text("preserve me")
         run("install")
-        run("install")
         data = home / ".local/share"
+        catalog = data / "locale/zh_CN/LC_MESSAGES" / (uuid + ".mo")
+        with catalog.open("rb") as previous:
+            run("install")
+            assert not os.path.samestat(os.fstat(previous.fileno()), catalog.stat())
         installed = data / "cinnamon" / tool.parent.name / uuid
         for f in src.rglob("*"):
             if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".mo":

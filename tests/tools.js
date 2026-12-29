@@ -65,49 +65,130 @@ function testKeyboard() {
     check(!keys.size, 'Bindings removed on disable and skipped on X11');
 }
 
-function testTray() {
+function testWeChat() {
     let pending, changed;
     let name = 'wechat-work';
     const signals = new Map();
+    let nextId = 1;
     function source() {
         return {
-            connect(signal, callback) { signals.set(callback, signal); return callback; },
+            connect(signal, callback) {
+                const id = nextId++;
+                signals.set(id, {source: this, signal, callback});
+                return id;
+            },
             disconnect(id) { signals.delete(id); },
+            emit(key, ...args) {
+                for (const {source, signal, callback} of signals.values()) {
+                    if (source === this && [signal].flat().includes(key)) callback(this, ...args);
+                }
+            },
         };
     }
-    function icon(name) {
+    function holder() {
         const effects = new Map();
-        return {proxy: {...source(), name}, icon_holder: {
+        return {
+            effects, is_finalized: () => false,
             get_effect: key => effects.get(key), add_effect_with_name: (key, value) => effects.set(key, value),
             remove_effect_by_name: key => effects.delete(key),
-        }, effects};
+        };
     }
-    const work = icon('wechat-work'), personal = icon('wechat');
-    const applet = {manager_container: source(), statusIcons: {work, personal}};
+    function window(pid, wmClass = 'wechat') {
+        return {get_pid: () => pid, get_wm_class: () => wmClass, get_wm_class_instance: () => wmClass};
+    }
+    function group(...metaWindows) {
+        return {groupState: {...source(), metaWindows}, iconBox: holder()};
+    }
+
+    const work = {proxy: {...source(), name: 'wechat-work'}, icon_holder: holder()};
+    const personal = {proxy: {...source(), name: 'wechat'}, icon_holder: holder()};
+    const tray = {manager_container: source(), statusIcons: {work, personal}};
+    const workWindow = window(42), personalWindow = window(43);
+    const job = group(workWindow), home = group(personalWindow), pinned = group();
+    const denied = group(window(44)), unrelated = group(window(45, 'other'));
+    const workspace = {container: source(), appGroups: [job, home, pinned, denied, unrelated]};
+    const grouped = {actor: source(), workspaces: [workspace]};
+    const button = {metaWindow: workWindow, _iconBox: holder()};
+    const classic = {manager_container: source(), _windows: [button]};
+    const applets = {
+        'xapp-status@cinnamon.org': [tray],
+        'grouped-window-list@cinnamon.org': [grouped],
+        'window-list@cinnamon.org': [classic],
+    };
+    const reads = [];
     const api = extension('wechat-work-tray', {
-        gi: {GLib: {idle_add(_priority, fn) { pending = fn; return 1; }, source_remove() { pending = null; }},
-            Clutter: {Color: class {}, ColorizeEffect: class {}}},
-        ui: {appletManager: {getRunningInstancesForUuid: () => [applet]},
+        byteArray: ByteArray,
+        gi: {GLib: {
+            idle_add(_priority, fn) { pending = fn; return 1; }, source_remove() { pending = null; },
+            path_get_basename: GLib.path_get_basename,
+            file_get_contents(path) {
+                reads.push(path);
+                if (path === '/proc/42/cmdline') return [true, new TextEncoder().encode('wechat-work\0--arg\0')];
+                if (path === '/proc/43/cmdline') return [true, new TextEncoder().encode('/app/wechat\0wechat-work\0')];
+                throw new Error('Process unavailable');
+            },
+        }, Clutter: {Color: class {}, ColorizeEffect: class {}}},
+        ui: {appletManager: {getRunningInstancesForUuid: uuid => applets[uuid]},
+            extension: {Type: {APPLET: source()}},
             settings: {ExtensionSettings: class {
                 connect(_signal, fn) { changed = fn; }
                 getValue() { return name; }
                 finalize() {}
             }}},
     }, {settings: source()});
+    function refresh() {
+        const callback = pending;
+        pending = null;
+        callback();
+    }
+
     api.enable();
-    pending();
-    check(work.effects.size === 1 && personal.effects.size === 0, 'Only the exact work icon is tinted');
-    name = 'wechat'; changed(); pending();
-    check(!work.effects.size && personal.effects.size === 1, 'A settings change reassigns the tint');
-    name = ''; changed(); pending();
-    check(!work.effects.size && !personal.effects.size, 'An empty name disables tinting');
-    name = 'wechat-work'; changed(); pending();
+    refresh();
+    check(work.icon_holder.effects.size === 1 && !personal.icon_holder.effects.size, 'Only the work tray icon is tinted');
+    check(job.iconBox.effects.size === 1 && !home.iconBox.effects.size && button._iconBox.effects.size === 1,
+        'Both window lists distinguish identical WeChat classes by argv[0] alone');
+    check(!pinned.iconBox.effects.size && !denied.iconBox.effects.size && !unrelated.iconBox.effects.size &&
+        reads.join() === '/proc/42/cmdline,/proc/43/cmdline,/proc/44/cmdline',
+        'Skip pinned, inaccessible and unrelated windows and reuse the work window lookup');
+
+    job.groupState.metaWindows.push(personalWindow);
+    job.groupState.emit('metaWindows');
+    refresh();
+    check(!job.iconBox.effects.size, 'A mixed group is never marked as work');
+    job.groupState.metaWindows.pop();
+    job.groupState.emit('metaWindows');
+    refresh();
+    check(job.iconBox.effects.size === 1, 'Restore the tint when only work windows remain');
+
+    const extra = group(window(0, 'wechat-work'));
+    workspace.appGroups.push(extra);
+    workspace.container.emit('actor-added');
+    refresh();
+    check(extra.iconBox.effects.size === 1, 'New buttons with a distinct work window class are tinted');
+    workspace.appGroups.pop();
+    workspace.container.emit('actor-removed');
+    refresh();
+    check(!extra.iconBox.effects.size, 'A removed button loses the tint');
+
+    work.proxy.name = 'other';
+    work.proxy.emit('g-properties-changed', {deep_unpack: () => ({Name: 'other'})});
+    refresh();
+    check(!work.icon_holder.effects.size && job.iconBox.effects.size, 'Tray name changes do not affect running windows');
+    work.proxy.name = 'wechat-work';
+    name = 'wechat'; changed(); refresh();
+    check(!job.iconBox.effects.size && home.iconBox.effects.size && personal.icon_holder.effects.size,
+        'A settings change reassigns both tints');
+    name = ''; changed(); refresh();
+    check(!home.iconBox.effects.size && !personal.icon_holder.effects.size, 'An empty name disables tinting');
+    name = 'wechat-work'; changed(); refresh();
+    changed();
     api.disable();
-    check(!work.effects.size && !signals.size, 'Tray effects and signal handlers released');
+    check(!work.icon_holder.effects.size && !job.iconBox.effects.size && !button._iconBox.effects.size &&
+        !signals.size && !pending, 'Disable removes all tints, listeners and pending refreshes');
 }
 
 testKeyboard();
-testTray();
+testWeChat();
 const loop = new GLib.MainLoop(null, false);
 const sampler = new Sampler();
 let failed = null;

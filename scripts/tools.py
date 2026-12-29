@@ -47,12 +47,13 @@ def install(tool):
             locale_dir = SHARE / "locale" / po.stem / "LC_MESSAGES"
             locale_dir.mkdir(parents=True, exist_ok=True)
             mo = locale_dir / (tool.name + ".mo")
-            with tempfile.NamedTemporaryFile(dir=locale_dir) as out:
-                subprocess.run(["msgfmt", "--check", "-o", out.name, po], check=True)
-                # Write only after the source catalog has passed validation.
+            with tempfile.TemporaryDirectory(dir=locale_dir) as catalog_dir:
+                catalog = Path(catalog_dir) / mo.name
+                subprocess.run(["msgfmt", "--check", "-o", catalog, po], check=True)
+                # Cinnamon may still have the old gettext catalog memory-mapped.
                 if mo.is_symlink():
                     raise ValueError(f"Unexpected catalog symlink: {mo}")
-                shutil.copyfile(out.name, mo)
+                catalog.replace(mo)
         old = Path(tmp) / "previous"
         if dest.exists():
             dest.rename(old)

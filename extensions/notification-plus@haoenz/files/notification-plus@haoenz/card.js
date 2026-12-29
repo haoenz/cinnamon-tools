@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const {Atk, Clutter, Pango, St} = imports.gi;
 const Main = imports.ui.main;
-const Groups = imports.ui.extension.getCurrentExtension().imports.groups;
+const Me = imports.ui.extension.getCurrentExtension();
+const Groups = Me.imports.groups;
+const Backdrop = Me.imports.backdrop;
 const _ = text => imports.gettext.dgettext('notification-plus@haoenz', text);
 
 function label(text, style) {
@@ -53,9 +55,10 @@ var Card = class Card {
     constructor(owner, group, fullscreen) {
         this.owner = owner;
         this.group = group;
-        this.actor = new St.Button({style_class: 'np-card', track_hover: true,
+        this.actor = new St.Button({style_class: 'np-card np-glass', track_hover: true,
             can_focus: true, x_fill: true, y_fill: true, opacity: 0,
             accessible_role: Atk.Role.NOTIFICATION});
+        Backdrop.attach(this.actor);
         this.actor.connect('clicked', () => {
             const n = group.current;
             if (n && !n._destroyed) n.actor.emit('clicked', 1);
@@ -80,7 +83,8 @@ var Card = class Card {
         const title = parts.title || _('Notification');
         const actor = this.actor;
         actor.accessible_name = [parts.source, title, body].filter(Boolean).join('\n');
-        actor.set_style_class_name('np-card' + (urgent ? ' np-urgent' : ''));
+        if (urgent) actor.add_style_class_name('np-urgent');
+        else actor.remove_style_class_name('np-urgent');
         actor.set_width(width);
         const row = new St.BoxLayout({style_class: 'np-row'});
         const lines = new St.BoxLayout({vertical: true, style_class: 'np-lines'});

@@ -2,7 +2,7 @@
     "icon-name": {
         "type": "entry",
         "default": "wechat-work",
-        "description": "Work account status icon name",
-        "tooltip": "Match the exact XApp status icon name. Leave empty to turn off the tint."
+        "description": "Work account identifier",
+        "tooltip": "Match the XApp icon name in the tray and the window class or launch name on the taskbar. Leave empty to turn off both tints."
     }
 }

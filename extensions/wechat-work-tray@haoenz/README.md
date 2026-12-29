@@ -1,14 +1,17 @@
-# WeChat Work Tray
+# WeChat Work Icons
 
 [简体中文](README.zh-CN.md) · [GPL-3.0-or-later](../../LICENSE)
 
-![WeChat Work Tray illustrated example](preview.svg)
+![Personal and work WeChat icons](preview.svg)
 
-Show a blue tint on the work account icon in Cinnamon's **XApp Status Applet**. The extension changes the appearance of an existing tray icon. Account setup and launching are handled separately.
+Show blue tray and taskbar icons for the work account while keeping the personal account's original colors. Disabling the extension restores the original icons. Account setup and launching are handled separately.
 
-Set **Work account status icon name** to the exact XApp proxy name used by the work instance. The default is `wechat-work`. This is the status icon name, which can differ from the window title and desktop file name. An empty value disables the tint.
+The **Work account identifier** defaults to `wechat-work`. Matching is case-sensitive. Leave it empty to disable both tints. The extension checks the tray and taskbar independently.
 
-If the two accounts publish the same name, this tool cannot distinguish them. If no matching icon exists, the tray stays unchanged. Disabling the extension removes the tint.
+- The **tray** uses the icon name reported by the **XApp Status Applet**. Each account needs a distinct name.
+- The **taskbar** supports Cinnamon's **Grouped window list** and **Window list**. The extension matches a distinct window class or instance name. For generic classes such as `wechat`, it reads the launch name (the basename of `argv[0]`) from the WeChat process's `/proc/<pid>/cmdline`. A work launcher can set this name with `exec -a wechat-work`.
+
+A taskbar button shared by both accounts keeps its original color. To see separate icons, turn off **Group windows by application** in the **Grouped window list** settings.
 
 ## Install
 
@@ -18,4 +21,4 @@ From the checkout or the extracted [release ZIP](https://github.com/haoenz/cinna
 sh scripts/install.sh wechat-work-tray
 ```
 
-Enable **WeChat Work Tray** in **System Settings → Extensions**. Disable it before updating or removing it. To uninstall the code and keep your preferences, run `sh scripts/uninstall.sh wechat-work-tray`.
+Enable **WeChat Work Icons** in **System Settings → Extensions**. Disable it before updating or removing it. To uninstall the code and keep your preferences, run `sh scripts/uninstall.sh wechat-work-tray`.

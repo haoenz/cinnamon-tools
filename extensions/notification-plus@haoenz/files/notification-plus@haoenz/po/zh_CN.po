@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"Project-Id-Version: Notification Plus 0.1.2\n"
 "PO-Revision-Date: 2026-12-28 00:00+0800\n"
 "Last-Translator: haoenz\n"
 "Language-Team: Simplified Chinese\n"
@@ -15,8 +15,8 @@ msgstr ""
 msgid "Notification Plus"
 msgstr "通知增强"
 
-msgid "Group Cinnamon notification banners by app in a compact stack of frosted cards."
-msgstr "按应用分组，以紧凑的毛玻璃卡片显示 Cinnamon 通知。"
+msgid "Group Cinnamon notification banners by app in a compact stack of cards."
+msgstr "按应用分组，以紧凑的卡片显示 Cinnamon 通知。"
 
 msgid "Dismiss notification"
 msgstr "关闭这条通知"

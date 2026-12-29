@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 .np-card {
-    background-color: rgba(31, 34, 40, 0.90);
-    background-blur: 3px;
     color: #f6f7fa;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 16px;
     padding: 16px;
     box-shadow: 0 6px 18px 0 rgba(0, 0, 0, 0.32);
 }
-.np-card:hover, .np-card:focus { background-color: rgba(40, 44, 51, 0.94); }
+.np-card.np-glass { background-color: rgba(31, 34, 40, 0.90); }
+.np-card.np-glass:hover, .np-card.np-glass:focus { background-color: rgba(40, 44, 51, 0.94); }
 .np-card.np-urgent { border-color: rgba(255, 160, 132, 0.8); }
 .np-row { spacing: 12px; }
 .np-lines { spacing: 3px; }

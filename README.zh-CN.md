@@ -11,7 +11,7 @@
 | [通知增强](extensions/notification-plus@haoenz/README.zh-CN.md) | 按应用分组显示通知，可切换消息并使用原有操作按钮 | Cinnamon 6.8 |
 | [跨屏边界指示](extensions/screen-seams@haoenz/README.zh-CN.md) | 标出鼠标能从哪里移动到另一块屏幕 | 多显示器 |
 | [双击 Ctrl 打开 Vicinae](extensions/vicinae-double-tap@haoenz/README.zh-CN.md) | 连按两次同侧 Ctrl 键，显示或隐藏启动器 | Wayland 会话和 Vicinae |
-| [微信工作号托盘图标](extensions/wechat-work-tray@haoenz/README.zh-CN.md) | 将工作号图标染成蓝色，方便区分账号 | XApp 状态小程序和独立的状态图标名称 |
+| [微信工作号图标](extensions/wechat-work-tray@haoenz/README.zh-CN.md) | 将工作号的托盘和任务栏图标显示为蓝色 | 独立的工作号标识，XApp 状态小程序或内置窗口列表 |
 
 六款工具均在 Linux Mint 27、Cinnamon 6.8.7 的 Wayland 会话中验证过。日历增强和通知增强的预览图使用示例数据。
 

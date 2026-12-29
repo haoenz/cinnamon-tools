@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Downloads](https://github.com/haoenz/cinnamon-tools/releases) · [GPL-3.0-or-later](../../LICENSE)
 
-Group Cinnamon banners by app. Short titles share a line with the app name. Longer titles get their own line. The cards use Cinnamon's built-in background blur and work without Blur Cinnamon.
+Group Cinnamon banners by app. Short titles share a line with the app name. Longer titles get their own line. The cards work without Blur Cinnamon.
 
 ![Calendar, file transfer and message cards captured in Cinnamon with sample data](preview.png)
 
@@ -12,6 +12,7 @@ Group Cinnamon banners by app. Short titles share a line with the app name. Long
 - Click `1/2` to cycle through messages from the same app. Hover to pause the countdown and reveal the close button. Click **×** to dismiss just the current item. Move away to resume the countdown.
 - Click a card for the default action or use the app's buttons. The body previews up to three lines of plain text. When the banner expires, the Notifications applet keeps individual messages according to its own settings, including full text and images.
 - Choose the monitor, position, duration and fullscreen behavior in **System Settings → Notifications**. Click **Display a test notification** to try it.
+- All displays use the same blur effect, limited to the area behind each card. During a partial redraw the card reuses its last complete background and requests a fresh frame. Graphics backends without blur support still show a translucent dark card.
 
 ## Install or remove
 

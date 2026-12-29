@@ -11,7 +11,7 @@ Two panel applets and four extensions for the Cinnamon desktop. Each installs se
 | [Notification Plus](extensions/notification-plus@haoenz/) | Group banners by app, browse messages and use their original actions. | Cinnamon 6.8 |
 | [Screen Seams](extensions/screen-seams@haoenz/) | Mark where the pointer can cross between displays. | Multiple displays |
 | [Vicinae Double Tap](extensions/vicinae-double-tap@haoenz/) | Tap the same Ctrl key twice to toggle Vicinae. | Wayland and Vicinae |
-| [WeChat Work Tray](extensions/wechat-work-tray@haoenz/) | Distinguish the work account with a blue tray icon. | XApp Status Applet and a distinct status icon name |
+| [WeChat Work Icons](extensions/wechat-work-tray@haoenz/) | Show blue tray and taskbar icons for the work account. | A distinct work identifier and the XApp Status Applet or a built-in window list |
 
 Tested on Linux Mint 27 with Cinnamon 6.8.7 under Wayland. Calendar Plus and Notification Plus use sample data in their previews.
 

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Cinnamon Tools 0.1.0\n"
+"Project-Id-Version: WeChat Work Icons 0.2.0\n"
 "PO-Revision-Date: 2026-12-28 00:00+0800\n"
 "Last-Translator: haoenz\n"
 "Language-Team: Simplified Chinese\n"
@@ -12,14 +12,14 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "WeChat Work Tray"
-msgstr "微信工作号托盘图标"
+msgid "WeChat Work Icons"
+msgstr "微信工作号图标"
 
-msgid "Tint the work account tray icon blue in the XApp Status Applet."
-msgstr "在 XApp 状态小程序中把工作号托盘图标显示为蓝色。"
+msgid "Tint the work account's WeChat icons blue in the system tray and taskbar."
+msgstr "将微信工作号在系统托盘和任务栏中的图标显示为蓝色。"
 
-msgid "Work account status icon name"
-msgstr "工作号状态图标名称"
+msgid "Work account identifier"
+msgstr "工作号标识"
 
-msgid "Match the exact XApp status icon name. Leave empty to turn off the tint."
-msgstr "精确匹配 XApp 状态图标名称。留空可关闭着色。"
+msgid "Match the XApp icon name in the tray and the window class or launch name on the taskbar. Leave empty to turn off both tints."
+msgstr "托盘匹配 XApp 图标名称，任务栏匹配窗口类名或进程启动名。留空可同时关闭两处着色。"
