@@ -10,13 +10,18 @@ const {Tray} = Me.imports.tray;
 const {TrayInteraction} = Me.imports.interaction;
 const {TrayMenu} = Me.imports.trayMenu;
 const {View} = Me.imports.view;
-const HOTKEY = 'control-center-open';
+const {Shortcuts, Indicators} = Me.imports.panel;
 
 class ControlCenter extends Applet.IconApplet {
     constructor(meta, orientation, height, id) {
         super(orientation, height, id);
         // A running Cinnamon process can retain the previous catalog across updates.
-        const bundled = GLib.build_filenamev([meta.path, 'locale', meta.version]);
+        let bundled = GLib.build_filenamev([meta.path, 'locale', meta.version]);
+        const current = bundled + '/current';
+        if (GLib.file_test(current, GLib.FileTest.IS_REGULAR)) {
+            const revision = imports.byteArray.toString(GLib.file_get_contents(current)[1]);
+            if (/^[0-9a-f]{16}$/.test(revision)) bundled += '/' + revision;
+        }
         const locale = GLib.file_test(bundled, GLib.FileTest.IS_DIR)
             ? bundled : GLib.get_home_dir() + '/.local/share/locale';
         this.bindLocale = () => imports.gettext.bindtextdomain(meta.uuid, locale);
@@ -27,7 +32,13 @@ class ControlCenter extends Applet.IconApplet {
         this.set_applet_tooltip(this.tr('Control Center'));
         this.settings = new Settings.AppletSettings(this, meta.uuid, this.instance_id);
         this.menu = new Applet.AppletPopupMenu(this, orientation);
-        this._menuManager.addMenu(this.menu);
+        // Sharing a manager with the context menu switches menus on pointer
+        // entry, including when crossing between our panel buttons.
+        this.menuManager = new imports.ui.popupMenu.PopupMenuManager(this);
+        this.menuManager.addMenu(this.menu);
+        this._applet_context_menu.connect('open-state-changed', (_menu, open) => {
+            if (open && this.menu.isOpen) this.menu.close(false);
+        });
         this.menu.setCustomStyleClass('ctc-menu');
         this.controls = new Controls(key => this.changed(key), (error, hint) => {
             global.logWarning(meta.uuid + ': ' + error.message);
@@ -39,62 +50,91 @@ class ControlCenter extends Applet.IconApplet {
         this.interaction = new TrayInteraction(this);
         this.trayMenu = new TrayMenu(this);
         this.view = new View(this);
+        this.shortcuts = new Shortcuts(this);
+        this.indicators = new Indicators(this);
         this.menu.connect('open-state-changed', (_, open) => this.opened(open));
         this.actor.connect('scroll-event', (_, e) => {
             const dir = e.get_scroll_direction();
             const stream = this.controls.stream(false);
-            if (!stream || ![Clutter.ScrollDirection.UP, Clutter.ScrollDirection.DOWN].includes(dir))
+            if (![Clutter.ScrollDirection.UP, Clutter.ScrollDirection.DOWN].includes(dir))
                 return Clutter.EVENT_PROPAGATE;
             const delta = dir === Clutter.ScrollDirection.UP ? 5 : -5;
-            this.controls.setVolume(stream, this.controls.volume(stream) + delta);
+            if (e.get_state() & Clutter.ModifierType.SHIFT_MASK) {
+                if (this.controls.brightness !== null) this.controls.setBrightness(this.controls.brightness + delta);
+            } else if (stream) this.controls.setVolume(stream, this.controls.volume(stream) + delta);
             return Clutter.EVENT_STOP;
         });
-        this.settings.connect('settings-changed', () => {
-            this.bindKey();
-            this.changed('settings');
-        });
+        this.settings.connect('settings-changed', () => this.changed('settings'));
     }
 
-    bindKey() {
-        Main.keybindingManager.addXletHotKey(this, HOTKEY, this.settings.getValue('keyOpen'),
-            () => this.menu.toggle());
+    openPage(page) {
+        if (this._applet_context_menu.isOpen) this._applet_context_menu.close(false);
+        if (this.menu.isOpen && (!page || this.view.page === page)) return this.menu.close();
+        if (this.menu.isOpen) {
+            this.trayMenu.close();
+            this.view.show(page);
+            return;
+        }
+        this.initialPage = page;
+        this.menu.open();
+    }
+
+    on_orientation_changed() {
+        if (this.indicators) this.changed('panel');
+    }
+
+    on_panel_height_changed() {
+        super.on_panel_height_changed();
+        if (this.indicators) this.changed('panel');
     }
 
     on_applet_added_to_panel() {
         // AppletManager rebinds the UUID to the shared locale directory after main().
         this.bindLocale();
-        this.bindKey();
         this.changed('settings');
         this.controls.refresh();
         this.displays.refresh();
     }
 
     on_applet_clicked() {
-        this.menu.toggle();
+        this.openPage('home');
     }
 
-    on_applet_middle_clicked() {
-        this.controls.mute(this.controls.stream(false));
+    on_applet_middle_clicked(event) {
+        const input = !!(event.get_state() & Clutter.ModifierType.SHIFT_MASK);
+        this.controls.mute(this.controls.stream(input));
     }
 
     // Coalesce related signals until the tray host has finished updating its icon list.
     changed(key) {
         if (this.dead) return;
-        if (key === 'settings' || key === 'tray' || this.settings?.getValue('compact')) this.syncTray = true;
-        if (this.menu.isOpen && this.view) {
+        if (['settings', 'tray', 'devices', 'brightness', 'battery', 'onBattery', 'bluetooth', 'network', 'wifi'].includes(key))
+            this.syncTray = true;
+        if (['panel', 'wifi', 'microphone'].includes(key)) this.syncPanel = true;
+        if (this.menu.isOpen && this.view && key !== 'panel') {
             const page = this.view.page;
             if (page === 'home' || key === page || key === 'settings' || key === 'redraw' ||
-                (key === 'devices' && ['volume', 'microphone'].includes(page))) this.repaint = true;
+                (key === 'devices' && ['volume', 'microphone'].includes(page)) ||
+                (key === 'media' && page === 'volume') ||
+                (['battery', 'onBattery', 'bluetooth'].includes(key) && page === 'power') ||
+                (['network', 'wifi'].includes(key) && ['network', 'wired', 'mobile', 'vpn', 'wifi'].includes(page)))
+                this.repaint = true;
         }
-        if (!this.syncTray && !this.repaint) return;
+        if (!this.syncTray && !this.repaint && !this.syncPanel) return;
         if (this.pending) return;
         this.pending = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this.pending = 0;
             if (this.syncTray) {
                 this.syncTray = false;
                 this.tray.sync();
+                this.shortcuts.sync();
+                this.syncPanel = true;
                 if (this.trayMenu.icon && !this.tray.items.some(i => i.icon === this.trayMenu.icon))
                     this.trayMenu.close();
+            }
+            if (this.syncPanel) {
+                this.syncPanel = false;
+                this.indicators.sync();
             }
             if (this.repaint && this.menu.isOpen) this.view.redraw();
             this.repaint = false;
@@ -106,7 +146,7 @@ class ControlCenter extends Applet.IconApplet {
         this.stopTimer();
         if (!open) {
             this.view.clearWifiDetail();
-            this.controls.watchWifi(null);
+            this.controls.watchPage(null);
             this.controls.watchBluetoothMenu(false);
             this.trayMenu.close();
             this.interaction.close();
@@ -115,7 +155,8 @@ class ControlCenter extends Applet.IconApplet {
             return;
         }
         this.tray.sync();
-        this.view.show('home');
+        this.view.show(this.initialPage || 'home');
+        this.initialPage = null;
         this.controls.refresh();
         this.displays.refresh();
         let ticks = 0;
@@ -136,7 +177,8 @@ class ControlCenter extends Applet.IconApplet {
         this.view.clearWifiDetail();
         this.stopTimer();
         if (this.pending) GLib.source_remove(this.pending);
-        Main.keybindingManager.removeXletHotKey(this, HOTKEY);
+        this.shortcuts.destroy();
+        this.indicators.destroy();
         this.trayMenu.close();
         this.interaction.close();
         this.tray.destroy();

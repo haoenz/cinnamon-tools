@@ -5,7 +5,7 @@
     "icon": "preferences-system",
     "max-instances": 1,
     "cinnamon-version": ["6.8"],
-    "version": "0.1.0",
+    "version": "0.2.0",
     "versioned-locale": true,
     "url": "https://github.com/haoenz/cinnamon-tools/tree/master/applets/control-center@haoenz"
 }

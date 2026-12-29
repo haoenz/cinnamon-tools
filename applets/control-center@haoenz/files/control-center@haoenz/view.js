@@ -15,38 +15,12 @@ const ICONS = {
     wifi: 'network-wireless-signal-excellent', bluetooth: 'bluetooth',
     night: 'weather-clear-night', profile: 'battery',
     microphone: 'audio-input-microphone', volume: 'audio-volume-high',
-    brightness: 'display-brightness', tray: 'view-grid', displays: 'video-display'
+    brightness: 'display-brightness', keyboard: 'keyboard-brightness', media: 'audio-x-generic',
+    power: 'battery', wired: 'network-wired', vpn: 'network-vpn', mobile: 'network-cellular-connected', tray: 'view-grid', displays: 'video-display'
 };
 
-function box(style, vertical = false) {
-    return new St.BoxLayout({vertical, style_class: style});
-}
-
-function label(text, style = '') {
-    return new St.Label({text, style_class: style, y_align: CENTER});
-}
-
-function icon(name, size = 16) {
-    return new St.Icon({icon_name: name + '-symbolic', icon_type: St.IconType.SYMBOLIC,
-        icon_size: size, y_align: CENTER});
-}
-
-function button(child, title, click, style = 'ctc-action', mask = St.ButtonMask.ONE) {
-    const actor = new St.Button({style_class: style, can_focus: true, track_hover: true,
-        accessible_name: title, button_mask: mask});
-    actor.set_child(child);
-    actor.connect('clicked', click);
-    if (child instanceof St.Icon || child instanceof Clutter.Clone) new Tooltip(actor, title);
-    return actor;
-}
-
-function action(name, title, click, style) {
-    return button(icon(name), title, click, style);
-}
-
-function expand(row, actor) {
-    row.add(actor, {expand: true, x_fill: true});
-}
+const {box, label, icon, button, action, expand} = Me.imports.widgets;
+const Power = Me.imports.power;
 
 function wifiAccent(wifi) {
     return wifi?.tone ? ' ctc-wifi-' + wifi.tone + '-bg' : '';
@@ -89,8 +63,12 @@ var View = class View {
             home: _('Control Center'), edit: _('Edit controls'), tray: _('System tray'),
             wifi: _('Wi-Fi'), bluetooth: _('Bluetooth'), night: _('Night Light'),
             profile: _('Power mode'), microphone: _('Microphone'),
-            volume: _('Sound'), brightness: _('Brightness'), displays: _('Display layouts')
+            volume: _('Sound'), brightness: _('Brightness'), displays: _('Display layouts'),
+            power: _('Battery and power'), keyboard: _('Keyboard backlight'), media: _('Media'),
+            network: _('Network'), wired: _('Ethernet'), mobile: _('Mobile and Bluetooth networks'),
+            vpn: _('VPN and WireGuard')
         };
+        this.pages = new Me.imports.pages.Pages(this);
         this.profiles = {'power-saver': _('Power saver'), balanced: _('Balanced'), performance: _('Performance')};
         this.schedules = {auto: _('Sunset to sunrise'), manual: _('Custom schedule'), always: _('Always on')};
         // Cinnamon can reuse pre-reload theme nodes until the first :hover.
@@ -131,10 +109,12 @@ var View = class View {
         this.owner.changed('settings');
     }
 
-    show(page) {
+    show(page, back = null) {
         this.clearWifiDetail();
+        this.backPage = back;
+        this.pages.confirmOff = false;
         this.page = page;
-        this.c.watchWifi(page);
+        this.c.watchPage(page);
         this.c.watchBluetoothMenu(page === 'bluetooth');
         this.removing = null;
         this.naming = false;
@@ -178,7 +158,7 @@ var View = class View {
         const home = this.page === 'home';
         if (!home) this.header.add_child(action('go-previous', _('Back'), () => {
             if (detail) this.selectWifi(null);
-            else this.show('home');
+            else this.show(this.backPage || 'home');
         }));
         expand(this.header, label(detail ? detail.name : this.names[this.page],
             detail ? 'ctc-title ctc-wifi-title' : 'ctc-title'));
@@ -188,12 +168,17 @@ var View = class View {
             const power = button(new imports.ui.popupMenu.Switch(enabled).actor,
                 this.names.wifi + ' · ' + status, toggle, 'ctc-wifi-toggle');
             if (!this.c.wifi() || this.c.wireless.blocked) power.reactive = power.can_focus = false;
+            if (this.c.network && this.backPage !== 'network')
+                this.header.add_child(action('network-wired', _('All connections'), () => this.show('network', 'wifi')));
             this.header.add_child(power);
         } else this.header.add_child(button(label(_('Done')), _('Done'), () => this.show('home'), 'ctc-done'));
 
         if (home) this.home();
         else if (detail) this.wifiDetail(detail);
         else if (wifi) this.wifiPage(networks);
+        else if (this.page === 'power') this.pages.power();
+        else if (this.page === 'media') this.pages.media();
+        else if (['network', 'wired', 'vpn', 'mobile'].includes(this.page)) this.pages.network(this.page);
         else if (this.page === 'displays') this.displayPage();
         else if (this.page === 'edit' || this.page === 'tray') this.editor(this.page === 'tray');
         else this.details(this.page);
@@ -204,7 +189,9 @@ var View = class View {
     home() {
         const layout = this.settings.getValue('layout');
         const hidden = this.settings.getValue('hidden');
-        const rows = Core.rows(layout, hidden);
+        const skip = ['wired', 'vpn', 'mobile'].filter(key => !this.c.network?.visible(key));
+        if (!this.c.media.current) skip.push('media');
+        const rows = Core.rows(layout, hidden.concat(skip));
         if (!rows.length) this.link(this.names.edit, 'list-add', () => this.show('edit'));
         let sliders = null;
         for (const row of rows) {
@@ -219,6 +206,8 @@ var View = class View {
             sliders = null;
             if (row[0] === 'tray') this.grid();
             else if (row[0] === 'displays') this.displayLink();
+            else if (row[0] === 'media') this.pages.mediaCard();
+            else if (['wired', 'vpn', 'mobile'].includes(row[0])) this.pages.networkLink(row[0]);
             else {
                 const pair = box('ctc-pair');
                 for (const key of row) expand(pair, this.tile(key));
@@ -230,10 +219,12 @@ var View = class View {
     tileState(key) {
         const _ = this.tr;
         const c = this.c;
+        if (key === 'wifi' && !c.wifi() && c.network)
+            return [false, c.network.status(_), () => this.show('network')];
         if (key === 'wifi' && c.wifi()) {
             const w = c.wireless;
             return [w.enabled, w.status(_), () => {
-                if (w.blocked) this.show(key);
+                if (w.blocked) this.show('network');
                 else c.setProperty('org.freedesktop.NetworkManager', '/org/freedesktop/NetworkManager',
                     'org.freedesktop.NetworkManager', 'WirelessEnabled', !w.enabled);
             }];
@@ -279,21 +270,25 @@ var View = class View {
             (key === 'wifi' ? wifiAccent(this.c.wireless) : ''));
         const mode = key === 'profile' ? this.profileAppearance(this.c.profile?.active) : null;
         const row = box('ctc-tile-inner' + (mode?.style || ''));
-        const glyph = key === 'wifi' ? this.c.wireless?.icon || 'network-wireless-offline' : mode?.glyph;
+        const overview = key === 'wifi' && this.c.network && (!this.c.wifi() || !this.c.network.nm.networking_enabled);
+        const dest = overview ? 'network' : key;
+        const glyph = overview ? Me.imports.panel.routeIcon(this.c.network.route, this.c.wireless) :
+            key === 'wifi' ? this.c.wireless?.icon || 'network-wireless-offline' : mode?.glyph;
         row.add_child(icon(glyph || ICONS[key], 21));
         const text = box('ctc-tile-text', true);
-        text.add_child(label(this.names[key], 'ctc-name'));
+        text.add_child(label(this.names[dest], 'ctc-name'));
         text.add_child(label(description, 'ctc-detail'));
         expand(row, text);
-        expand(tile, button(row, this.names[key] + ' · ' + description, toggle, 'ctc-toggle'));
-        tile.add_child(action('go-next', this.names[key], () => this.show(key), 'ctc-next'));
+        expand(tile, button(row, this.names[dest] + ' · ' + description, toggle, 'ctc-toggle'));
+        tile.add_child(action('go-next', this.names[dest], () => this.show(dest), 'ctc-next'));
         return tile;
     }
 
     level(parent, key, stream, detail = false) {
         const _ = this.tr;
         const c = this.c;
-        const light = key === 'brightness';
+        const light = key === 'brightness' || key === 'keyboard';
+        const maximum = light || key === 'microphone' ? 100 : c.volumeLimit;
         const row = box('ctc-level');
         parent.add_child(row);
         const name = this.names[key];
@@ -305,11 +300,11 @@ var View = class View {
             c.mute(stream);
             this.updateSliders();
         }));
-        if (light ? c.brightness === null : !stream) {
+        const read = () => key === 'keyboard' ? c.power.keyboard : light ? c.brightness : c.volume(stream);
+        if (light ? read() === null : !stream) {
             expand(row, label(name + ' · ' + _('Unavailable'), 'ctc-detail'));
         } else {
-            const read = () => light ? c.brightness : c.volume(stream);
-            const slider = new Slider(read() / 100);
+            const slider = new Slider(Math.min(1, read() / maximum));
             slider.actor.can_focus = true;
             slider.actor.accessible_name = name;
             slider.actor.y_align = CENTER;
@@ -322,11 +317,14 @@ var View = class View {
                 if (n === last || n === null) return;
                 last = n;
                 value.text = n + '%';
-                if (!this.dragging) slider.setValue(n / 100);
+                if (n > 100) value.add_style_class_name('ctc-wifi-limited');
+                else value.remove_style_class_name('ctc-wifi-limited');
+                if (!this.dragging) slider.setValue(Math.min(1, n / maximum));
             };
             slider.connect('value-changed', (_, v) => {
-                if (light) c.setBrightness(v * 100);
-                else c.setVolume(stream, v * 100);
+                if (key === 'keyboard') c.power.setKeyboard(v * 100);
+                else if (light) c.setBrightness(v * 100);
+                else c.setVolume(stream, v * maximum);
                 update();
             });
             slider.connect('drag-begin', () => this.drag(true));
@@ -376,16 +374,20 @@ var View = class View {
     editor(tray) {
         const _ = this.tr;
         const keys = tray ? this.tray.order : Core.moduleOrder(this.settings.getValue('layout'));
+        // The power entry is fixed in the footer, outside the sortable home rows.
+        const rows = tray ? keys : [...keys, 'power'];
         const field = tray ? 'pins' : 'hidden';
         const selected = this.settings.getValue(field);
         if (tray && !keys.length) this.body.add_child(label(this.emptyTray(), 'ctc-detail'));
         if (tray && keys.length) this.body.add_child(label(_('Pin icons to keep them on the panel.'), 'ctc-detail'));
-        keys.forEach((key, i) => {
+        rows.forEach((key, i) => {
             const row = box('ctc-card ctc-edit');
             const item = tray && this.tray.items.find(t => t.name === key);
             row.add_child(tray ? Tray.image(item, 20) : icon(ICONS[key], 20));
-            expand(row, label(tray ? item.icon.proxy.name : this.names[key], 'ctc-name'));
-            for (const delta of [-1, 1]) {
+            const titleKey = key === 'wifi' ? this.names.network + ' · ' + this.names.wifi : this.names[key];
+            expand(row, label(tray ? item.icon.proxy.name : titleKey, 'ctc-name'));
+            const fixed = !tray && key === 'power';
+            for (const delta of fixed ? [] : [-1, 1]) {
                 const up = delta === -1;
                 const b = action(up ? 'go-up' : 'go-down', up ? _('Move up') : _('Move down'), () => {
                     if (tray) this.save('trayOrder', Core.moveTray(this.settings.getValue('trayOrder'), keys, key, delta));
@@ -864,6 +866,8 @@ var View = class View {
             this.link(_('Join hidden network'), 'list-add',
                 () => this.launch('cinnamon-control-center', 'network', 'connect-hidden-wifi'));
         }
+        if (this.c.network && !this.c.network.nm.networking_enabled)
+            this.link(_('Enable networking'), 'network-wired', () => this.c.network.setEnabled(true));
         this.link(_('Network settings'), 'preferences-system', () => this.launch('cinnamon-settings', 'network'));
     }
 
@@ -930,9 +934,14 @@ var View = class View {
                 () => c.night.set_string(mode, id), id === c.night.get_string(mode));
         } else if (key === 'brightness') {
             if (c.brightness !== null) this.level(this.body, key, null, true);
-            this.link(this.names.night, ICONS.night, () => this.show('night'));
+            this.pages.brightness();
+            this.link(this.names.night, ICONS.night, () => this.show('night', 'brightness'));
         } else if (key === 'volume' || key === 'microphone') {
             const input = key === 'microphone';
+            if (!input) {
+                this.link(this.names.microphone, ICONS.microphone, () => this.show('microphone', 'volume'));
+                this.link(this.names.media, ICONS.media, () => this.show('media', 'volume'));
+            }
             const type = input ? 'input' : 'output';
             if (c.stream(input)) this.level(this.body, key, c.stream(input), true);
             for (const [id, device] of c.devices[type]) {
@@ -952,15 +961,14 @@ var View = class View {
 
     bottom() {
         const _ = this.tr;
-        const battery = this.c.battery;
-        const status = battery ? battery.level + '%' + (battery.state === 1 ? '  ·  ' + _('Charging') :
-            battery.state === 4 ? '  ·  ' + _('Charged') : '') : _('AC power');
-        const row = box('ctc-battery');
-        const level = !battery || battery.level >= 90 ? 'full' : battery.level >= 40 ? 'good' :
-            battery.level >= 15 ? 'low' : 'caution';
-        row.add_child(icon('battery-' + level + (battery?.state === 1 ? '-charging' : ''), 18));
-        row.add_child(label(status, 'ctc-name'));
-        this.footer.add_child(button(row, status, () => this.launch('cinnamon-settings', 'power'), 'ctc-power'));
+        if (!this.settings.getValue('hidden').includes('power')) {
+            const battery = this.c.battery;
+            const status = battery ? Power.summary(battery, _) : this.c.onBattery ? _('Battery') : _('AC power');
+            const row = box('ctc-battery');
+            row.add_child(icon(Power.icon(battery), 18));
+            row.add_child(label(status, 'ctc-name ctc-battery-text'));
+            this.footer.add_child(button(row, status, () => this.show('power'), 'ctc-power'));
+        }
         expand(this.footer, new St.Widget());
         this.footer.add_child(action('preferences-system', _('System Settings'), () => this.launch('cinnamon-settings')));
         this.footer.add_child(action('system-lock-screen', _('Lock'), () => this.launch('cinnamon-screensaver-command', '-l')));

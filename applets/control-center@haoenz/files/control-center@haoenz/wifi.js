@@ -409,7 +409,7 @@ var Wireless = class Wireless {
         clear(this.points);
         if (!this.enabled) return;
         const points = this.page === 'wifi' ? this.device.get_access_points() :
-            this.page === 'home' ? [this.device.get_active_access_point()] : [];
+            this.page === 'home' || this.owner.panelWifi ? [this.device.get_active_access_point()] : [];
         for (const ap of points) {
             if (!ap) continue;
             this.points.push([ap, ap.connect('notify::ssid', () => this.queueUpdate())]);
@@ -422,7 +422,13 @@ var Wireless = class Wireless {
     }
 
     queueUpdate(pointsChanged = false) {
-        if (!this.page) return;
+        if (!this.page) {
+            if (this.owner.panelWifi) {
+                if (pointsChanged) this.watchPoints();
+                this.owner.change('panel');
+            }
+            return;
+        }
         if (pointsChanged) this.pointsChanged = true;
         if (this.updateTimer) return;
         this.updateTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {

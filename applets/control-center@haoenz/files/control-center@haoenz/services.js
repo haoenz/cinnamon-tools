@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const {Cvc, Gio, GLib, NM, Pango} = imports.gi;
-const {core: Core, wifi: Wifi} = imports.ui.extension.getCurrentExtension().imports;
+const {core: Core, wifi: Wifi, power: Power, network: Network, media: Media} = imports.ui.extension.getCurrentExtension().imports;
 const PROPS = 'org.freedesktop.DBus.Properties';
 const POWER = 'org.cinnamon.SettingsDaemon.Power';
 const POWER_PATH = '/org/cinnamon/SettingsDaemon/Power';
 const SCREEN = POWER + '.Screen';
 const BLUEZ = 'org.bluez';
+const OBJECTS = 'org.freedesktop.DBus.ObjectManager';
 const BLUEMAN = 'org.blueman.Applet';
 const BLUEMAN_PATH = '/org/blueman/Applet';
 const ADAPTER = 'org.bluez.Adapter1';
@@ -13,7 +14,7 @@ const DEVICE = 'org.bluez.Device1';
 const PROFILES = 'org.freedesktop.UPower.PowerProfiles';
 
 function unpack(props, key) {
-    return props[key]?.deep_unpack();
+    return props?.[key]?.deep_unpack();
 }
 
 // Blueman addresses a root action by ID, then each child by its original
@@ -49,15 +50,23 @@ var Controls = class Controls {
         this.change = change;
         this.failure = failure;
         this.cancel = new Gio.Cancellable();
-        this.pending = new Set();
+        this.pending = new Map();
         this.links = [];
         this.devices = {input: new Map(), output: new Map()};
         this.active = {};
         this.bluetooth = null;
         this.bluetoothRequest = null;
+        this.watchAdapter();
         this.brightness = null;
         this.battery = null;
         this.profile = null;
+        this.power = new Power.Power(this);
+        // Shift + wheel must start at the actual level even while the popup is closed.
+        this.screenSignal = Gio.DBus.session.signal_subscribe(POWER, SCREEN, 'Changed', POWER_PATH, null,
+            Gio.DBusSignalFlags.NONE, () => this.readBrightness());
+        this.media = new Media.Media(this);
+        this.sound = new Gio.Settings({schema_id: 'org.cinnamon.desktop.sound'});
+        this.watch(this.sound, 'changed::allow-amplified-volume', () => change('devices'));
         this.night = new Gio.Settings({schema_id: 'org.cinnamon.settings-daemon.plugins.color'});
         this.watch(this.night, 'changed', (_, key) => {
             if (key.startsWith('night-light-')) change('night');
@@ -87,7 +96,8 @@ var Controls = class Controls {
                 const nm = NM.Client.new_finish(res);
                 if (this.dead) return;
                 this.wireless = new Wifi.Wireless(this, nm);
-                this.wireless.show(this.wifiPage);
+                this.wireless.show(this.page);
+                this.network = new Network.Network(this, nm);
                 change('wifi');
             } catch (e) {
                 if (!this.dead) {
@@ -105,7 +115,13 @@ var Controls = class Controls {
     destroy() {
         this.dead = true;
         this.watchBluetoothMenu(false);
+        if (this.adapterWatch) Gio.bus_unwatch_name(this.adapterWatch);
+        for (const id of this.adapterSignals || []) Gio.DBus.system.signal_unsubscribe(id);
         this.wireless?.destroy();
+        this.network?.destroy();
+        if (this.screenSignal) Gio.DBus.session.signal_unsubscribe(this.screenSignal);
+        this.power?.destroy();
+        this.media?.watch(false);
         this.cancel.cancel();
         for (const [obj, id] of this.links) obj.disconnect(id);
         if (this.later) GLib.source_remove(this.later);
@@ -134,28 +150,58 @@ var Controls = class Controls {
     }
 
     read(key, bus, name, path, iface, op, args, decode) {
-        if (this.pending.has(key)) return;
-        this.pending.add(key);
+        if (this.dead) return;
+        // A signal can arrive during the previous read. Coalesce the burst into
+        // one more request, including while the popup's refresh timer is stopped.
+        if (this.pending.has(key)) {
+            this.pending.set(key, true);
+            return;
+        }
+        this.pending.set(key, false);
         const commit = value => {
+            const again = this.pending.get(key);
             this.pending.delete(key);
             if (key === 'brightness' && (this.later || this.writing)) return;
             this.update(key, value);
+            if (again) this.read(key, bus, name, path, iface, op, args, decode);
         };
         this.call(bus, name, path, iface, op, args, data => commit(decode(data)), () => commit(null));
     }
 
+    readBrightness() {
+        if (!this.dead && !this.writing && !this.later)
+            this.read('brightness', 'session', POWER, POWER_PATH, SCREEN, 'GetPercentage', null, Core.percent);
+    }
+
     refresh() {
-        this.read('brightness', 'session', POWER, POWER_PATH, SCREEN, 'GetPercentage', null, Core.percent);
-        this.read('battery', 'system', 'org.freedesktop.UPower',
-            '/org/freedesktop/UPower/devices/DisplayDevice', PROPS, 'GetAll',
-            new GLib.Variant('(s)', ['org.freedesktop.UPower.Device']), p =>
-                unpack(p, 'IsPresent') ? {level: Core.percent(unpack(p, 'Percentage')), state: unpack(p, 'State')} : null);
+        this.readBrightness();
+        this.power.refresh(this.page);
         this.read('profile', 'system', PROFILES, '/org/freedesktop/UPower/PowerProfiles', PROPS,
             'GetAll', new GLib.Variant('(s)', [PROFILES]), p => ({
                 active: unpack(p, 'ActiveProfile'),
                 options: (unpack(p, 'Profiles') || []).map(v => unpack(v, 'Profile')).filter(Boolean)
             }));
-        this.read('bluetooth', 'system', BLUEZ, '/', 'org.freedesktop.DBus.ObjectManager',
+        this.readBluetooth();
+    }
+
+    watchAdapter() {
+        const refresh = () => this.readBluetooth();
+        this.adapterWatch = Gio.bus_watch_name(Gio.BusType.SYSTEM, BLUEZ, Gio.BusNameWatcherFlags.NONE,
+            refresh, refresh);
+        const listen = (iface, signal, arg, filter) => Gio.DBus.system.signal_subscribe(BLUEZ, iface, signal,
+            null, arg, Gio.DBusSignalFlags.NONE, (_bus, _sender, _path, _iface, _name, args) => {
+                if (filter(args.deep_unpack())) refresh();
+            });
+        this.adapterSignals = [
+            listen(PROPS, 'PropertiesChanged', ADAPTER, ([, props, invalid]) =>
+                'Powered' in props || 'PowerState' in props || invalid.includes('Powered')),
+            listen(OBJECTS, 'InterfacesAdded', null, ([, props]) => ADAPTER in props),
+            listen(OBJECTS, 'InterfacesRemoved', null, ([, names]) => names.includes(ADAPTER))
+        ];
+    }
+
+    readBluetooth() {
+        this.read('bluetooth', 'system', BLUEZ, '/', OBJECTS,
             'GetManagedObjects', null, objects => {
                 const adapters = Object.keys(objects).filter(k => objects[k][ADAPTER]);
                 const path = adapters[0];
@@ -166,7 +212,8 @@ var Controls = class Controls {
                     if (!props || unpack(props, 'Adapter') !== path) continue;
                     if (unpack(props, 'Paired') || unpack(props, 'Connected'))
                         devices.push({path: id, name: unpack(props, 'Alias') || unpack(props, 'Name'),
-                            connected: unpack(props, 'Connected')});
+                            connected: unpack(props, 'Connected'),
+                            battery: unpack(obj['org.bluez.Battery1'], 'Percentage')});
                 }
                 const adapter = objects[path][ADAPTER];
                 return {path, enabled: unpack(adapter, 'Powered'), devices, single: adapters.length === 1,
@@ -325,9 +372,13 @@ var Controls = class Controls {
         return Math.round(100 * stream.volume / this.norm);
     }
 
+    get volumeLimit() {
+        return this.sound.get_boolean('allow-amplified-volume') ? 150 : 100;
+    }
+
     setVolume(stream, value) {
         if (!stream) return;
-        stream.volume = Math.round(this.norm * Core.percent(value) / 100);
+        stream.volume = Math.round(this.norm * Math.max(0, Math.min(this.volumeLimit, value)) / 100);
         stream.push_volume();
         if (stream.is_muted && value > 0) stream.change_is_muted(false);
     }
@@ -340,8 +391,10 @@ var Controls = class Controls {
         return this.wireless?.device;
     }
 
-    watchWifi(page) {
-        this.wifiPage = page;
+    watchPage(page) {
+        this.page = page;
+        if (page === 'power' || page === 'brightness') this.power.refresh(page);
+        this.media.watch(['home', 'media', 'volume'].includes(page));
         this.wireless?.show(page);
     }
 };

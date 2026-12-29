@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const {Clutter, Gio, GObject, St} = imports.gi;
+const Main = imports.ui.main;
 const AppletManager = imports.ui.appletManager;
 const AppletType = imports.ui.extension.Type.APPLET;
-const Core = imports.ui.extension.getCurrentExtension().imports.core;
+const Me = imports.ui.extension.getCurrentExtension();
+const Core = Me.imports.core;
 
 function image(item, size) {
     // Clone only the graphic. Its container owns effects and survives icon changes.
@@ -46,6 +48,16 @@ var Tray = class Tray {
         this.applets = global.settings.connect('changed::enabled-applets', changed);
         this.edit = global.settings.connect('changed::panel-edit-mode', changed);
         this.loaded = AppletType.connect('extension-loaded', changed);
+        this.bluetoothHidden = false;
+    }
+
+    setBluetoothHidden(hidden) {
+        // Changing a role immediately rebuilds the XApp host's icon list.
+        // Blueman's D-Bus menu remains available independently of its icon.
+        if (hidden === this.bluetoothHidden) return;
+        this.bluetoothHidden = hidden;
+        if (hidden) Main.systrayManager.registerTrayIconReplacement('blueman', Me.uuid);
+        else Main.systrayManager.unregisterTrayIconReplacement(Me.uuid);
     }
 
     watch(object, signal) {
@@ -68,6 +80,17 @@ var Tray = class Tray {
         const prefs = this.owner.settings;
         const hidden = prefs.getValue('hidden');
         const editing = global.settings.get_boolean('panel-edit-mode');
+        const c = this.owner.controls;
+        // Keep one source of truth for native buttons and our panel shortcuts.
+        this.managed = new Set();
+        if (!editing) {
+            if (!hidden.includes('volume') && c.stream(false)) this.managed.add('sound');
+            if (!hidden.includes('wifi') && c.network?.nm.nm_running) this.managed.add('network');
+            if (!hidden.includes('bluetooth') && c.bluetooth) this.managed.add('bluetooth');
+            if (!hidden.includes('power') && (c.battery || c.onBattery != null)) this.managed.add('power');
+            if (!hidden.includes('microphone') && c.stream(true)) this.managed.add('microphone');
+        }
+        this.setBluetoothHidden(this.managed.has('bluetooth'));
         const pins = prefs.getValue('pins');
         const targets = new Map();
         this.host = this.instances('xapp-status')[0];
@@ -80,7 +103,8 @@ var Tray = class Tray {
                 const proxy = icon.proxy;
                 this.watch(proxy, 'g-properties-changed');
                 const name = Core.trayName(proxy.name);
-                if (!name || !proxy.visible) continue;
+                // A released Blueman button belongs on the panel, even if collection is on.
+                if (!name || !proxy.visible || name === 'blueman') continue;
                 // File-backed icons may finish loading after the popup has opened.
                 if (icon.icon_holder && !icon.icon_holder.child) this.watch(icon.icon_holder, 'actor-added');
                 const pinned = pins.includes(name);
@@ -93,16 +117,12 @@ var Tray = class Tray {
         this.order = Core.ordered(this.items.map(i => i.name), prefs.getValue('trayOrder'));
         this.items.sort((a, b) => this.order.indexOf(a.name) - this.order.indexOf(b.name));
 
-        if (!editing && prefs.getValue('compact')) {
-            const c = this.owner.controls;
-            const ready = {
-                sound: !hidden.includes('volume') && c.stream(false),
-                network: !hidden.includes('wifi') && c.wifi(),
-                power: c.battery || (!hidden.includes('brightness') && c.brightness !== null)
-            };
-            for (const [name, available] of Object.entries(ready)) {
-                if (available) for (const applet of this.instances(name))
-                    targets.set(applet.actor, () => true);
+        this.replaced = new Set();
+        for (const name of ['sound', 'network', 'power']) {
+            if (!this.managed.has(name)) continue;
+            for (const applet of this.instances(name)) {
+                this.replaced.add(applet);
+                targets.set(applet.actor, () => true);
             }
         }
         this.visibility.sync(targets);
@@ -115,5 +135,6 @@ var Tray = class Tray {
         AppletType.disconnect(this.loaded);
         this.clear();
         this.visibility.sync(new Map());
+        this.setBluetoothHidden(false);
     }
 };

@@ -19,11 +19,11 @@ const prefs = Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, v.de
 check(prefs.wifiSignalUnit === 'percent' && equal(Object.values(schema.wifiSignalUnit.options), ['percent', 'dbm']),
     'Offer Wi-Fi strength in dBm while keeping percentages as the default');
 check(equal(core.rows(prefs.layout, prefs.hidden), [
-    ['wifi', 'bluetooth'], ['night', 'profile'], ['volume'], ['brightness'], ['displays'], ['tray']
+    ['wifi', 'bluetooth'], ['night', 'profile'], ['media'], ['volume'], ['brightness'], ['wired'], ['vpn'], ['mobile'], ['displays'], ['tray']
 ]), 'Control Center defaults and tile pairing');
 check(equal(core.rows(['wifi', 'volume', 'night', 'night', 'old'], ['bluetooth', 'profile', 'microphone']),
-    [['wifi'], ['volume'], ['night'], ['brightness'], ['displays'], ['tray']]), 'Handle stale layout keys and respect full rows');
-check(equal(core.moduleOrder(['volume', 'tray', 'wifi']).slice(0, 4), ['volume', 'displays', 'tray', 'wifi']),
+    [['wifi'], ['media'], ['volume'], ['night'], ['brightness'], ['wired'], ['vpn'], ['mobile'], ['displays'], ['tray']]), 'Handle stale layout keys and respect full rows');
+check(equal(core.moduleOrder(['volume', 'tray', 'wifi']).slice(0, 8), ['media', 'volume', 'wired', 'vpn', 'mobile', 'displays', 'tray', 'wifi']),
     'Insert displays before the tray in existing layouts without changing other modules');
 check(equal(core.rows([], core.MODULES), []) &&
     equal(core.toggle(core.toggle([], 'wifi'), 'wifi'), []), 'All modules may be hidden and restored');
@@ -53,16 +53,24 @@ const host = {panel: 1, manager_container: new Actor(),
     statusIcons: {mail: item('Mail'), chat: item('org.x.StatusIcon.WeChat-Work'), player: item('Player')}};
 const {mail, chat, player} = host.statusIcons;
 const sound = {panel: 1, actor: new Actor()};
+const powerButton = {panel: 1, actor: new Actor()};
+const networkButton = {panel: 1, actor: new Actor()};
 const other = {panel: 2, actor: new Actor()};
 const system = new Actor();
 let editing = false;
 system.get_boolean = () => editing;
+const replacements = [];
 const modules = {
     gi: {GLib, GObject: {signal_handler_is_connected: () => true}},
     ui: {
-        extension: {Type: {APPLET: new Actor()}, getCurrentExtension: () => ({imports: {core}})},
+        main: {systrayManager: {
+            registerTrayIconReplacement(role, uuid) { replacements.push([role, uuid]); },
+            unregisterTrayIconReplacement(uuid) { replacements.push(['release', uuid]); }
+        }},
+        extension: {Type: {APPLET: new Actor()}, getCurrentExtension: () => ({uuid: 'control-center@haoenz', imports: {core}})},
         appletManager: {getRunningInstancesForUuid: name =>
-            ({'xapp-status@cinnamon.org': [host], 'sound@cinnamon.org': [sound, other]}[name] || [])}
+            ({'xapp-status@cinnamon.org': [host], 'sound@cinnamon.org': [sound, other],
+                'power@cinnamon.org': [powerButton], 'network@cinnamon.org': [networkButton]}[name] || [])}
     }
 };
 class Clone {
@@ -108,29 +116,64 @@ input.icon_holder.get_preferred_size = () => [0, 0, 0, 0];
 const fallback = image({icon: input}, 20);
 check(fallback.icon_name === 'fcitx-rime' && fallback.icon_size === 20,
     'Use the current theme icon when the tray host still measures zero');
-const tray = new Tray({panel: 1, settings: {getValue: k => prefs[k]},
-    controls: {stream: () => ({}), wifi: () => null, brightness: null}}, () => {});
+const bluetooth = host.statusIcons.bluetooth = item('blueman');
+const controlsForPanel = {stream: () => ({}), network: {nm: {nm_running: true}},
+    battery: {}, bluetooth: {enabled: false}};
+const tray = new Tray({panel: 1, settings: {getValue: k => prefs[k]}, controls: controlsForPanel}, () => {});
 tray.sync();
 check(!mail.actor.visible && !player.actor.visible && chat.actor.visible, 'Keep pinned WeChat visible');
+check(!sound.actor.visible && !powerButton.actor.visible && !networkButton.actor.visible && other.actor.visible &&
+    tray.bluetoothHidden, 'Take over the four available components on the current panel');
 prefs.pins = ['mail'];
-prefs.compact = true;
+prefs.hidden = ['wifi', 'profile'];
 tray.sync();
-check(mail.actor.visible && !chat.actor.visible && !sound.actor.visible && other.actor.visible,
-    'Pin, unpin and compact only the current panel');
+check(mail.actor.visible && !chat.actor.visible && networkButton.actor.visible &&
+    !powerButton.actor.visible && !sound.actor.visible,
+    'Return the network applet when Wi-Fi is hidden and keep power independent of the profile tile');
+prefs.hidden = ['volume', 'power'];
+tray.sync();
+check(!networkButton.actor.visible && powerButton.actor.visible && sound.actor.visible,
+    'Return sound and power independently when the corresponding controls are hidden');
+controlsForPanel.network.nm.nm_running = false;
+controlsForPanel.stream = () => null;
+prefs.hidden = [];
+tray.sync();
+check(networkButton.actor.visible && sound.actor.visible && !powerButton.actor.visible,
+    'Restore the native network and sound controls while services are unavailable');
+check(equal(replacements, [['blueman', 'control-center@haoenz']]),
+    'Manage the native Bluetooth icon even when the radio is off');
+prefs.hidden = ['bluetooth'];
+tray.sync();
+tray.sync();
+check(replacements.length === 2 && equal(replacements[1], ['release', 'control-center@haoenz']) &&
+    bluetooth.actor.visible && !tray.items.some(i => i.icon === bluetooth),
+    'Release Blueman to the panel even with collection enabled and no pin');
+controlsForPanel.stream = () => ({});
+controlsForPanel.network.nm.nm_running = true;
 player.proxy.visible = false;
 prefs.hidden = ['tray', 'volume'];
 tray.sync();
-check(chat.actor.visible && !player.actor.visible && sound.actor.visible,
-    'Disabling modules restores their controls and respects hidden proxies');
+check(chat.actor.visible && !player.actor.visible && sound.actor.visible && tray.bluetoothHidden,
+    'Disabling tray collection restores controls and respects hidden proxies');
 prefs.hidden = [];
 editing = true;
 tray.sync();
-check(host.statusIcons.mail.actor.visible && chat.actor.visible && sound.actor.visible,
-    'Panel edit mode exposes managed icons');
+check(mail.actor.visible && chat.actor.visible && sound.actor.visible && powerButton.actor.visible &&
+    networkButton.actor.visible && !tray.bluetoothHidden && !tray.managed.size,
+    'Panel edit mode exposes native buttons and suppresses status shortcuts');
 editing = false;
 tray.sync();
+check(tray.replaced.size === 3 && tray.bluetoothHidden, 'Resume takeover after leaving panel edit mode');
 tray.destroy();
-check(chat.actor.visible && sound.actor.visible && listeners === 0, 'Unload restores buttons and releases all tray signals');
+check(replacements.length === 6 && equal(replacements[5], ['release', 'control-center@haoenz']),
+    'Release the Blueman tray replacement when Control Center is removed');
+prefs.hidden = ['bluetooth'];
+const visibleTray = new Tray(tray.owner, () => {});
+visibleTray.sync();
+visibleTray.destroy();
+check(replacements.length === 6, 'Leave Blueman alone when Bluetooth starts hidden');
+check(chat.actor.visible && sound.actor.visible && networkButton.actor.visible && powerButton.actor.visible &&
+    listeners === 0, 'Unload restores buttons and releases all tray signals');
 
 const Controls = new Function('imports', source('services.js') + '\nreturn Controls;')(modules);
 const controls = Object.create(Controls.prototype);
@@ -166,7 +209,9 @@ Object.assign(modules.ui, {tooltips: {Tooltip}, slider: {}, popupMenu: {Switch: 
     constructor() { this.actor = new Widget(); }
 }}});
 const wifi = new Function('imports', source('wifi.js') + '\nreturn {signalIcon, signalText};')({gi: {NM: {}}});
-modules.ui.extension.getCurrentExtension = () => ({imports: {core, wifi}});
+const widgets = new Function('imports', source('widgets.js') +
+    '\nreturn {box, label, icon, button, action, expand};')(modules);
+modules.ui.extension.getCurrentExtension = () => ({imports: {core, wifi, widgets}});
 modules.misc = {};
 const View = new Function('imports', source('view.js') + '\nreturn View;')(modules);
 const view = Object.create(View.prototype);

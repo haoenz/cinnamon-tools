@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-var MODULES = ['wifi', 'bluetooth', 'night', 'profile', 'volume', 'brightness', 'displays', 'tray', 'microphone'];
+var MODULES = ['wifi', 'bluetooth', 'night', 'profile', 'media', 'volume', 'brightness', 'wired', 'vpn', 'mobile', 'displays', 'tray', 'microphone'];
 var TILES = ['wifi', 'bluetooth', 'night', 'profile', 'microphone'];
 
 // Ignore stale keys and append newly shipped controls without changing existing order.
@@ -34,7 +34,10 @@ function moduleOrder(keys) {
         keys = keys.slice();
         keys.splice(keys.indexOf('tray'), 0, 'displays');
     }
-    return ordered(MODULES, keys);
+    const next = Array.isArray(keys) ? keys.slice() : [];
+    for (const [key, before] of [['media', 'volume'], ['wired', 'displays'], ['vpn', 'displays'], ['mobile', 'displays']])
+        if (!next.includes(key) && next.includes(before)) next.splice(next.indexOf(before), 0, key);
+    return ordered(MODULES, next);
 }
 
 function rows(keys, hidden) {

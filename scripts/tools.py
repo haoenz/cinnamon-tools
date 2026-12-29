@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Install a Cinnamon tool per user or build standalone source archives."""
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -43,20 +44,29 @@ def install(tool):
             target = stage / path.relative_to(src)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, target)
-        for po in (src / "po").glob("*.po"):
+        sources = sorted((src / "po").glob("*.po"))
+        if meta.get("versioned-locale") and sources:
+            version = meta["version"]
+            if not version or Path(version).name != version or version == "..":
+                raise ValueError(f"Invalid locale version: {version}")
+            # gettext caches by directory even across same-version applet reloads.
+            digest = hashlib.sha256()
+            for po in sources:
+                digest.update(po.name.encode() + b"\0" + po.read_bytes())
+            bundled = stage / "locale" / version
+            bundled.mkdir(parents=True, exist_ok=True)
+            revision = digest.hexdigest()[:16]
+            (bundled / "current").write_text(revision)
+        for po in sources:
             locale_dir = SHARE / "locale" / po.stem / "LC_MESSAGES"
             locale_dir.mkdir(parents=True, exist_ok=True)
             mo = locale_dir / (tool.name + ".mo")
             with tempfile.TemporaryDirectory(dir=locale_dir) as catalog_dir:
                 catalog = Path(catalog_dir) / mo.name
                 subprocess.run(["msgfmt", "--check", "-o", catalog, po], check=True)
-                # Cinnamon Settings needs the usual UUID catalog. A versioned copy
-                # lets the running applet bypass gettext's cache on hot reload.
+                # Cinnamon Settings still uses the shared UUID catalog.
                 if meta.get("versioned-locale"):
-                    version = meta["version"]
-                    if not version or Path(version).name != version or version == "..":
-                        raise ValueError(f"Invalid locale version: {version}")
-                    local = stage / "locale" / version / po.stem / "LC_MESSAGES" / mo.name
+                    local = bundled / revision / po.stem / "LC_MESSAGES" / mo.name
                     local.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(catalog, local)
                 # Cinnamon may still have the old gettext catalog memory-mapped.
@@ -99,7 +109,8 @@ def package(tool):
     out.parent.mkdir(exist_ok=True)
     previews = [tool / name for name in ("preview.svg", "preview.png", "preview-clock.png",
                                          "preview-center.png", "preview-displays.png", "preview-wifi.png",
-                                         "preview-wifi-details.png")
+                                         "preview-wifi-details.png", "preview-media.png",
+                                         "preview-network.png", "preview-power.png")
                 if (tool / name).is_file() and not (tool / name).is_symlink()]
     files = [ROOT / "LICENSE", ROOT / "scripts/tools.py", ROOT / "scripts/install.sh",
              ROOT / "scripts/uninstall.sh", tool / "info.json", tool / "README.md",

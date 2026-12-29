@@ -35,7 +35,7 @@ function inside(rect, x, y) {
 var TrayInteraction = class TrayInteraction {
     constructor(owner) {
         this.menu = owner.menu;
-        this.manager = owner._menuManager;
+        this.manager = owner.menuManager;
         this.popups = new Map();
     }
 

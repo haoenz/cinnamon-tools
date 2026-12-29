@@ -57,7 +57,7 @@ let pointer = [530, 430, 0];
 const global = {display, stage, get_pointer: () => pointer, ui_scale: 1, get_current_time: () => 1234};
 const {TrayInteraction, position} = new Function('imports', 'global',
     code + '\nreturn {TrayInteraction, position};')(modules, global);
-const interaction = new TrayInteraction({menu, _menuManager: manager});
+const interaction = new TrayInteraction({menu, menuManager: manager});
 const activate = button => interaction.activate(item, {bounds: cell}, button);
 function popup() {
     const win = Object.assign(new Target(), {

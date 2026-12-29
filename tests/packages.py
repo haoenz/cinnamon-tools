@@ -78,13 +78,23 @@ for tool in tools:
         for text in labels:
             assert translated.gettext(text) != text, text
         if slug == "control-center":
-            locale = installed / "locale" / meta["version"]
+            folder = installed / "locale" / meta["version"]
+            locale = folder / (folder / "current").read_text()
             bundled = locale / "zh_CN/LC_MESSAGES" / catalog.name
             assert bundled.read_bytes() == catalog.read_bytes()
             zh = gettext.translation(uuid, locale, languages=["zh_CN"])
             en = gettext.translation(uuid, locale, languages=["en_US"], fallback=True)
-            for text in ["Display layouts", "Wi-Fi signal display", "Reconnect to…", "Forget network"]:
+            for text in ["Display layouts", "Wi-Fi signal display", "Reconnect to…", "Forget network",
+                         "Battery health", "Playback position", "Networking", "Mobile broadband"]:
                 assert zh.gettext(text) != text and en.gettext(text) == text, text
+            # A translation edit must take effect on hot reload without a version bump.
+            po = base / src.relative_to(root) / "po/zh_CN.po"
+            with po.open("a") as f:
+                f.write('\nmsgid "Reload test"\nmsgstr "重载测试"\n')
+            run("install")
+            changed = folder / (folder / "current").read_text()
+            assert changed != locale and not locale.exists()
+            assert gettext.translation(uuid, changed, languages=["zh_CN"]).gettext("Reload test") == "重载测试"
         run("uninstall")
         assert not installed.exists() and not list(data.rglob("*.mo"))
         assert prefs.read_text() == "preserve me"

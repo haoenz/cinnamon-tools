@@ -32,11 +32,16 @@ const adapter = 'org.bluez.Adapter1';
 function setup(multiple = false) {
     const c = Object.create(Controls.prototype);
     c.change = () => {};
+    c.power = {refresh() {}, destroy() {}};
     c.failure = (_, hint) => { c.hint = hint; };
     c.read = (key, bus, service, object, iface, method, args, decode) => {
         if (key !== 'bluetooth') return;
         const objects = {[path]: {[adapter]: state(false, true)}};
         if (multiple) objects['/org/bluez/hci1'] = {[adapter]: state(true)};
+        const device = {'org.bluez.Device1': {Adapter: new GLib.Variant('o', path),
+            Paired: new GLib.Variant('b', true), Alias: new GLib.Variant('s', 'Headset')}};
+        objects[path + '/dev_1'] = device;
+        objects[path + '/dev_2'] = {...device, 'org.bluez.Battery1': {Percentage: new GLib.Variant('y', 62)}};
         c.bluetooth = decode(objects);
     };
     c.refresh();
@@ -48,6 +53,8 @@ function setup(multiple = false) {
 }
 
 const bt = setup();
+check(bt.bluetooth.devices.length === 2 && bt.bluetooth.devices[0].battery === undefined &&
+    bt.bluetooth.devices[1].battery === 62, 'Keep paired Bluetooth devices with and without battery data');
 bt.toggleBluetooth();
 bt.toggleBluetooth();
 const first = bt.calls[0];
@@ -122,7 +129,7 @@ const bus = {
     signal_unsubscribe(id) { signals.delete(id); }
 };
 const menuGio = {
-    DBus: {session: bus}, BusType: Gio.BusType, BusNameWatcherFlags: Gio.BusNameWatcherFlags,
+    DBus: {session: bus, system: bus}, BusType: Gio.BusType, BusNameWatcherFlags: Gio.BusNameWatcherFlags,
     DBusSignalFlags: Gio.DBusSignalFlags,
     bus_watch_name(type, name, flags, appeared, vanished) {
         watcher = {name, flags, appear: owner => appeared(bus, name, owner), vanished};
@@ -176,3 +183,20 @@ page.watchBluetoothMenu(false);
 calls[3].done(menu.deep_unpack()[0]);
 update(menu);
 check(!page.bluetoothMenu && !signals.size && !watcher, 'Leaving the page releases subscriptions and rejects stale data');
+
+const live = Object.create(MenuControls.prototype);
+const reads = [];
+Object.assign(live, {pending: new Map(), change() {}, cancel: new Gio.Cancellable(), links: [], mixer: {close() {}},
+    call(type, owner, object, iface, method, args, done) { reads.push(done); }});
+live.watchAdapter();
+const changed = signals.get(live.adapterSignals[0]);
+watcher.appear(':1.33');
+changed(new GLib.Variant('(sa{sv}as)', [adapter, state(true), []]));
+changed(new GLib.Variant('(sa{sv}as)', [adapter, state(false), []]));
+check(reads.length === 1 && watcher.name === 'org.bluez', 'Watch BlueZ power changes with the popup closed');
+reads[0]({[path]: {[adapter]: state(true)}});
+check(reads.length === 2, 'Recheck Bluetooth after concurrent power changes');
+reads[1]({[path]: {[adapter]: state(false)}});
+check(!live.bluetooth.enabled && !live.pending.size, 'Apply the latest adapter state without polling');
+live.destroy();
+check(!signals.size && !watcher, 'Release adapter listeners and service watch on removal');

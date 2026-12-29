@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [GPL-3.0-or-later](../../LICENSE)
 
-Click the two switches in the panel to open Control Center. The screenshots show sample devices and apps in an isolated Cinnamon 6.8.7 X11 session. Notifications stay in their own applet.
+Click the panel button to open Control Center. The screenshots show sample devices, apps and networks in isolated Cinnamon 6.8.7 X11 and Wayland sessions. Notifications stay in their own applet.
 
 ![Control Center home](preview.png)
 
@@ -14,14 +14,54 @@ Run the following command as your regular user from the repository root or the e
 sh scripts/install.sh control-center
 ```
 
-Add **Control Center** in **System Settings → Applets**. Keep the **XApp Status Applet** on the same panel. Unpinned XApp icons move into the grid by default. To keep all the original panel icons visible while testing, right-click Control Center, open its configuration and turn off collection. An optional keyboard shortcut is available there. Control Center follows the desktop language. It includes English and Simplified Chinese.
+Add **Control Center** in **System Settings → Applets**. Keep the **XApp Status Applet** on the same panel. Unpinned XApp icons move into the grid by default. To leave other tray icons on the panel, right-click Control Center, open its configuration and turn off collection. An optional keyboard shortcut is available there. Control Center follows the desktop language. It includes English and Simplified Chinese.
 
-- Scroll over the panel button to adjust volume in 5% steps. Middle-click to toggle mute.
+- Scroll over the panel button to adjust volume in 5% steps. Hold Shift to adjust screen brightness instead. Middle-click to mute or unmute output. Shift + middle-click toggles microphone mute.
 - Click the left side of a tile to toggle Wi-Fi, Bluetooth, Night Light or power saving. Use the arrow to switch Wi-Fi networks, connect or disconnect paired devices, choose a Night Light schedule or switch power profiles. Use Blueman to pair new devices.
 - The power mode tile shows a green leaf for Power Saver, blue scales for Balanced and an orange gauge for Performance. The details page lists the modes your system supports and marks the current one with a tinted background and a checkmark. Click another mode to switch immediately.
 - With one Bluetooth adapter, the switch uses the running Blueman applet to clear software blocks. When its switch is unavailable or multiple adapters are present, Control Center uses BlueZ for the selected adapter. A physical radio switch must be turned on manually.
 - Drag the sliders for sound and brightness. Sound details include output devices and individual playback streams. Brightness uses Cinnamon's screen backlight service. Per-monitor DDC/CI controls are unavailable.
 - The footer provides battery status, settings, screen locking and the system shutdown dialog. Reopening the popup returns to the home page.
+
+## Panel shortcuts and status icons
+
+The two-switch icon always opens the home page. Click the pencil on that page to choose modules. Each available, enabled module takes over the corresponding system button. Hiding the module, entering panel edit mode or removing Control Center restores the native button. Module selection replaces the old hide switches and indicator visibility options.
+
+| Module in the editor | When the panel shortcut appears | Opens |
+| --- | --- | --- |
+| Network · Wi-Fi | Connected to a network | Network overview |
+| Bluetooth | Bluetooth is on, even with no paired devices | Bluetooth menu |
+| Sound | Output is muted | Sound |
+| Battery and power | Running on battery | Battery and power |
+| Microphone (hidden by default) | Muted or recording | Microphone |
+
+**Battery and power** stays in the footer, independent of **Power mode** and **Brightness**. Right-click Control Center and choose **Configure** for low battery and limited connectivity highlighting.
+
+**Super + Shift + S** opens sound and **Super + Shift + N** opens networking by default. Visible system buttons keep matching shortcuts. Control Center takes over when the buttons are hidden and returns the shortcuts when they reappear. You can change these shortcuts in the configuration.
+
+## Battery and brightness
+
+Click the power status at the bottom left for estimated charging or remaining time, individual batteries, health, cycles, power draw, full and design capacities, and accessory batteries. The arrow beside brightness opens automatic brightness and keyboard backlight controls. Readings and controls depend on hardware and desktop support.
+
+![Sample battery and accessory charge levels](preview-power.png)
+
+## Sound and media
+
+The arrow beside volume opens device selection, application volume, microphone and media controls. Enabling amplified volume in Cinnamon allows output up to 150%. The microphone slider stops at 100%.
+
+A media card appears when an MPRIS player is available. Move or hide it in the editor. Click the title area to select a player. Depending on the player, the card and details show artwork, artist, album and position, with controls for previous, next, play, pause, stop, seeking, shuffle and repeat. The details page can also raise or quit players and launch registered media apps.
+
+![Two simulated players](preview-media.png)
+
+## Network overview
+
+Click the arrow on the Wi-Fi tile, then **All connections** beside the switch in the header. Without a Wi-Fi adapter or when networking is disabled, the network tile leads directly to the overview. Disabling networking requires confirmation and disconnects all managed networks. Re-enable it from the same page.
+
+![Network overview with sample connections](preview-network.png)
+
+- **Ethernet** lets you select profiles, disconnect one interface, check link speed and copy addresses, gateways and DNS servers. Unplugged adapters stay in the overview. Docker bridges and veth interfaces are excluded.
+- **VPN and WireGuard** uses NetworkManager profiles. Connect and disconnect tunnels individually. Use **Network Connections** to create and edit profiles. There is no clashctl integration.
+- **Mobile and Bluetooth networks** appears for managed devices. Toggle mobile broadband and connect or disconnect available profiles. Use Blueman for pairing. The system handles credentials and permissions.
 
 ## Wi-Fi
 
@@ -45,7 +85,9 @@ The number at the top right of the Wi-Fi icon shows the generation. The GHz labe
 
 Left-click the Bluetooth tile to toggle power. Click the arrow to see Blueman’s full menu with all submenu options expanded on the same page. Opening this page starts the Blueman applet on demand if the system supports it. If Blueman is unavailable, the basic Bluetooth controls remain accessible. The tile and arrow ignore right-clicks. When Bluetooth is on, you can connect or disconnect paired devices below the menu.
 
-Blueman and its enabled plugins supply the actions. These can include making the computer temporarily discoverable, sending files, managing devices and adapters, and configuring local services. Some actions are disabled while Bluetooth is off. The Bluetooth icon can stay pinned.
+Blueman and its enabled plugins supply the actions. These can include making the computer temporarily discoverable, sending files, managing devices and adapters, and configuring local services. Some actions are disabled while Bluetooth is off.
+
+When the Bluetooth module takes over, Cinnamon hides the standalone Blueman icon across all panels. Hiding the module returns the native icon directly to the panel even when tray collection is enabled. Changing module visibility leaves the radio and connected devices alone.
 
 ## Display layouts
 
@@ -71,7 +113,7 @@ Toggling a state or scrolling over an icon keeps Control Center open. Press Esc 
 
 On Wayland, Control Center displays standard D-Bus menus when it can uniquely match them to tray icons. They float above or below the icon and scroll independently. Right-click opens the menu. Left-click keeps the original action, including opening the same menu for apps that use both buttons. If the menu is unavailable or the match is ambiguous, Control Center forwards the click to XApp, which may open a menu beside the center. X11 continues to use native app menus.
 
-Only XApp icons on the same panel are collected. Legacy XEmbed icons, keyboard layout applets and notifications stay separate. Hiding duplicate sound, network and power buttons is optional. Panel edit mode temporarily restores icons. Hiding the tray module or turning off collection also restores XApp icons.
+Only XApp icons on the same panel are collected. Legacy XEmbed icons, keyboard layout applets and notifications stay separate. Panel edit mode temporarily restores collected icons. Hiding the tray module or turning off collection also restores collected XApp icons.
 
 ## Remove
 

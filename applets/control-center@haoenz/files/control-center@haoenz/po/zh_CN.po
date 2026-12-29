@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: Cinnamon Tools 0.1.0\n"
-"PO-Revision-Date: 2026-12-28 00:00+0800\n"
+"Project-Id-Version: Control Center 0.2.0\n"
+"PO-Revision-Date: 2026-12-29 00:00+0800\n"
 "Last-Translator: haoenz\n"
 "Language-Team: Simplified Chinese\n"
 "Language: zh_CN\n"
@@ -38,12 +38,6 @@ msgstr "将未固定的 XApp 图标收进托盘网格"
 
 msgid "Keep the XApp Status Applet on this panel. Use the pin button in the tray editor to leave individual apps on the panel."
 msgstr "请保留本面板上的 XApp 状态小程序。可在托盘编辑页把常用应用固定到面板。"
-
-msgid "Hide duplicate sound, network and power buttons"
-msgstr "隐藏重复的声音、网络和电源按钮"
-
-msgid "Only hide built-in buttons on this panel while their controls are available. Panel edit mode restores them."
-msgstr "仅在对应控件可用时隐藏本面板的内置按钮。编辑面板时会暂时恢复。"
 
 msgid "Could not apply this change. Check System Settings."
 msgstr "更改失败，请检查系统设置。"
@@ -365,3 +359,198 @@ msgstr "取消"
 
 msgid "Could not apply this layout. Check the connected displays."
 msgstr "无法应用该布局，请检查显示器连接。"
+
+msgid "%s remaining"
+msgstr "剩余 %s"
+
+msgid "%s until full"
+msgstr "%s 后充满"
+
+msgid "All connections"
+msgstr "所有连接"
+
+msgid "Applying…"
+msgstr "正在应用…"
+
+msgid "Automatic brightness"
+msgstr "自动亮度"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Battery and power"
+msgstr "电池与电源"
+
+msgid "Battery health"
+msgstr "电池健康度"
+
+msgid "Bluetooth network"
+msgstr "蓝牙网络"
+
+msgid "Cable unplugged"
+msgstr "未插入网线"
+
+msgid "Charge cycles"
+msgstr "充电循环次数"
+
+msgid "Charging paused"
+msgstr "已暂停充电"
+
+msgid "Charging power"
+msgstr "充电功率"
+
+msgid "Choose player"
+msgstr "选择播放器"
+
+msgid "Critical"
+msgstr "电量极低"
+
+msgid "Design capacity"
+msgstr "设计容量"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "Device batteries"
+msgstr "外设电量"
+
+msgid "Disable networking"
+msgstr "关闭网络"
+
+msgid "Discharge power"
+msgstr "放电功率"
+
+msgid "Discharging"
+msgstr "使用电池"
+
+msgid "Enable networking"
+msgstr "启用网络"
+
+msgid "Energy remaining"
+msgstr "剩余电量"
+
+msgid "Ethernet"
+msgstr "有线网络"
+
+msgid "Full"
+msgstr "已充满"
+
+msgid "Full capacity"
+msgstr "当前满充容量"
+
+msgid "Fully discharged"
+msgstr "电量耗尽"
+
+msgid "High"
+msgstr "电量充足"
+
+msgid "Highlight low battery and network problems"
+msgstr "突出显示低电量和网络异常"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "Keyboard backlight"
+msgstr "键盘背光"
+
+msgid "Launch player"
+msgstr "启动播放器"
+
+msgid "Low"
+msgstr "电量低"
+
+msgid "Media"
+msgstr "媒体播放"
+
+msgid "Mobile and Bluetooth networks"
+msgstr "移动与蓝牙网络"
+
+msgid "Mobile broadband"
+msgstr "移动宽带"
+
+msgid "Network"
+msgstr "网络"
+
+msgid "Network Connections"
+msgstr "网络连接编辑器"
+
+msgid "Networking"
+msgstr "网络总开关"
+
+msgid "Next track"
+msgstr "下一首"
+
+msgid "No active player"
+msgstr "暂无播放会话"
+
+msgid "No saved VPN or WireGuard connections"
+msgstr "尚未保存 VPN 或 WireGuard 连接"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Open network controls"
+msgstr "打开网络控制"
+
+msgid "Open player"
+msgstr "打开播放器"
+
+msgid "Open sound controls"
+msgstr "打开声音控制"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Pending discharge"
+msgstr "等待放电"
+
+msgid "Play"
+msgstr "播放"
+
+msgid "Playback position"
+msgstr "播放进度"
+
+msgid "Power settings"
+msgstr "电源设置"
+
+msgid "Previous track"
+msgstr "上一首"
+
+msgid "Quit player"
+msgstr "退出播放器"
+
+msgid "Repeat all"
+msgstr "列表循环"
+
+msgid "Repeat off"
+msgstr "关闭循环"
+
+msgid "Repeat track"
+msgstr "单曲循环"
+
+msgid "Set up a connection in Network Connections."
+msgstr "请在网络连接编辑器中添加连接。"
+
+msgid "Shuffle"
+msgstr "随机播放"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "This disconnects all managed networks."
+msgstr "这会断开所有受管理的网络。"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "VPN and WireGuard"
+msgstr "VPN 与 WireGuard"
+
+msgid "h"
+msgstr "小时"
+
+msgid "min"
+msgstr "分钟"
+
+msgid "Network change failed. Check Network settings."
+msgstr "更改网络失败，请检查网络设置。"

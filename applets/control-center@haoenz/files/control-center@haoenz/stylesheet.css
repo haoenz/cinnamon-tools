@@ -118,3 +118,27 @@
 .ctc-choice { border-radius: 8px; padding: 7px 10px; background-color: rgba(128,138,155,0.16); }
 .ctc-choice.ctc-active { background-color: #3369b8; }
 .ctc-layout-name { padding: 6px 9px; border-radius: 7px; background-color: rgba(128,138,155,0.18); }
+.ctc-panel-shortcut { padding: 3px 5px; border-radius: 6px; }
+.ctc-panel-shortcut:hover, .ctc-panel-shortcut:focus { background-color: rgba(128,138,155,0.26); }
+.ctc-panel-shortcut:active { background-color: rgba(128,138,155,0.48); }
+.ctc-panel-warning { color: #ff965d; }
+.ctc-battery-text { max-width: 193px; }
+.ctc-summary-line, .ctc-media-head { spacing: 12px; }
+.ctc-summary-text, .ctc-media-text { spacing: 3px; min-width: 0; }
+.ctc-summary-text StLabel { max-width: 255px; }
+.ctc-inspector { padding: 12px 15px; spacing: 7px; }
+.ctc-inline { spacing: 10px; }
+.ctc-inline StLabel { max-width: 248px; }
+.ctc-inline-button { border-radius: 11px; padding: 10px 13px; background-color: rgba(128,138,155,0.14); }
+.ctc-inline-button:hover, .ctc-inline-button:focus, .ctc-media-open:hover, .ctc-media-open:focus {
+    background-color: rgba(128,138,155,0.23);
+}
+.ctc-media { padding: 10px 14px; spacing: 5px; }
+.ctc-media-head { padding: 4px; }
+.ctc-media-open { border-radius: 10px; }
+.ctc-media-text StLabel { max-width: 225px; }
+.ctc-transport { spacing: 14px; }
+.ctc-transport .ctc-action { border-radius: 17px; padding: 9px; }
+.ctc-transport .ctc-action.ctc-active { background-color: #3369b8; }
+.ctc-timeline { spacing: 9px; }
+.ctc-timeline StLabel { font-size: 0.83em; }
